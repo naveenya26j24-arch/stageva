@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Compass,
   Map,
@@ -11,6 +10,11 @@ import {
 import { stagevaApi } from '../api/client';
 import StatCard from '../components/common/StatCard';
 import LoadingSpinner from '../components/common/LoadingSpinner';
+import Button from '../components/common/Button';
+import {
+  HeroMandalaIllustration,
+  FolkBorderDivider,
+} from '../components/common/FolkIllustrations';
 import FolkFormCard from '../components/folk/FolkFormCard';
 import PlanCard from '../components/planner/PlanCard';
 
@@ -44,42 +48,51 @@ export default function HomePage() {
   const counts = overview?.counts || { folkForms: 0, regions: 0, plans: 0, guides: 0 };
 
   return (
-    <div className="container stack-lg">
+    <div className="container stack-lg anim-enter">
       <section className="hero">
-        <span className="hero-kicker">
-          <Sparkles size={14} />
-          Unified Folk Performance Knowledge Base &amp; Planner
-        </span>
-        <h1>Explore traditional folk art, prepare every stage detail.</h1>
-        <p>
-          Stageva brings scattered regional folk traditions, instruments, costume specifications,
-          and stagecraft checklists into one organized workspace for learners, educators, and
-          performing ensembles.
-        </p>
-        <div className="row-wrap" style={{ marginTop: '1.35rem' }}>
-          <Link to="/explore" className="btn btn-primary">
-            <Compass size={17} />
-            <span>Explore Folk Library</span>
-          </Link>
-          <Link
-            to="/planner"
-            className="btn btn-secondary"
-            style={{ background: 'rgba(255,255,255,0.92)' }}
-          >
-            <CalendarCheck2 size={17} />
-            <span>Open Performance Planner</span>
-          </Link>
+        <div className="hero-content">
+          <span className="hero-kicker">
+            <Sparkles size={14} />
+            Indian Folk Heritage &amp; Stagecraft Workspace
+          </span>
+          <h1>Explore traditional folk art, prepare every stage detail.</h1>
+          <p>
+            Stageva brings scattered regional folk traditions, instruments, costume specifications,
+            and stagecraft checklists into one Material Design workspace for learners, educators,
+            and performing ensembles.
+          </p>
+          <div className="row-wrap" style={{ marginTop: '1.5rem' }}>
+            <Button to="/explore" variant="filled" size="lg">
+              <Compass size={18} />
+              <span>Explore Folk Library</span>
+            </Button>
+            <Button
+              to="/planner"
+              variant="elevated"
+              size="lg"
+              className="hero-cta-secondary"
+            >
+              <CalendarCheck2 size={18} />
+              <span>Open Performance Planner</span>
+            </Button>
+          </div>
+        </div>
+
+        <div className="hero-visual anim-gentle-float">
+          <HeroMandalaIllustration />
         </div>
       </section>
 
       {error ? <div className="alert-error">{error}</div> : null}
 
-      <section className="grid-4" aria-label="Stageva overview statistics">
-        <StatCard label="Folk Forms Indexed" value={counts.folkForms} icon={Compass} />
-        <StatCard label="Cultural Regions" value={counts.regions} icon={Map} />
-        <StatCard label="Active Stage Plans" value={counts.plans} icon={CalendarCheck2} />
-        <StatCard label="Stagecraft Guides" value={counts.guides} icon={BookOpen} />
+      <section className="grid-4 anim-stagger" aria-label="Stageva overview statistics">
+        <StatCard label="Folk Forms Indexed" value={counts.folkForms} folkIcon="mandala" icon={Compass} />
+        <StatCard label="Cultural Regions" value={counts.regions} folkIcon="lotus" icon={Map} />
+        <StatCard label="Active Stage Plans" value={counts.plans} folkIcon="stage" icon={CalendarCheck2} />
+        <StatCard label="Stagecraft Guides" value={counts.guides} folkIcon="diya" icon={BookOpen} />
       </section>
+
+      <FolkBorderDivider />
 
       <section>
         <div className="section-header">
@@ -90,18 +103,20 @@ export default function HomePage() {
               Inspect origin history, percussion cues, costume requirements, and stage formations.
             </p>
           </div>
-          <Link to="/explore" className="btn btn-secondary">
+          <Button to="/explore" variant="outlined">
             <span>View All Forms</span>
             <ArrowRight size={16} />
-          </Link>
+          </Button>
         </div>
 
-        <div className="grid-2">
+        <div className="grid-2 anim-stagger">
           {(overview?.featuredForms || []).map((form) => (
             <FolkFormCard key={form._id} form={form} />
           ))}
         </div>
       </section>
+
+      <FolkBorderDivider />
 
       <section>
         <div className="section-header">
@@ -112,13 +127,13 @@ export default function HomePage() {
               Jump back into active ensemble checklists, rehearsal logs, and lighting cues.
             </p>
           </div>
-          <Link to="/planner" className="btn btn-secondary">
+          <Button to="/planner" variant="outlined">
             <span>Manage All Plans</span>
             <ArrowRight size={16} />
-          </Link>
+          </Button>
         </div>
 
-        <div className="grid-3">
+        <div className="grid-3 anim-stagger">
           {(overview?.recentPlans || []).map((plan) => (
             <PlanCard key={plan._id} plan={plan} />
           ))}

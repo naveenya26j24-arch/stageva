@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Calendar, Clock, Plus, Trash2 } from 'lucide-react';
 import Badge from '../common/Badge';
+import Button from '../common/Button';
+import Card from '../common/Card';
 
 export default function RehearsalSection({
   sessions = [],
@@ -33,7 +35,7 @@ export default function RehearsalSection({
   }
 
   return (
-    <section className="card">
+    <Card as="section" variant="elevated">
       <div className="card-body stack-md">
         <div>
           <h3 style={{ marginBottom: '0.15rem' }}>Rehearsal Schedule &amp; Log</h3>
@@ -96,10 +98,10 @@ export default function RehearsalSection({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
-            <button type="submit" className="btn btn-primary" disabled={saving}>
+            <Button type="submit" variant="filled" disabled={saving}>
               <Plus size={16} />
               <span>{saving ? 'Scheduling...' : 'Log Session'}</span>
-            </button>
+            </Button>
           </div>
         </form>
 
@@ -126,19 +128,20 @@ export default function RehearsalSection({
                   ) : null}
                 </div>
 
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
+                <Button
+                  variant="text"
+                  size="sm"
+                  iconOnly
                   onClick={() => onRemoveSession(session._id)}
                   aria-label="Delete rehearsal session"
                 >
                   <Trash2 size={15} />
-                </button>
+                </Button>
               </div>
             ))
           )}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Modal from '../common/Modal';
+import Button from '../common/Button';
 
 export default function CreatePlanModal({
   isOpen,
@@ -179,12 +180,12 @@ export default function CreatePlanModal({
         </p>
 
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <Button variant="outlined" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
+          </Button>
+          <Button type="submit" variant="filled" disabled={submitting}>
             {submitting ? 'Creating...' : 'Create Plan'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

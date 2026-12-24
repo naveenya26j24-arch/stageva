@@ -1,44 +1,235 @@
-:root {
-  --bg-canvas: #faf6f0;
-  --bg-surface: #ffffff;
-  --bg-surface-warm: #f3ece1;
-  --bg-accent-soft: #fdf2eb;
+/* ==========================================================================
+   Stageva — Material Design 3 + Indian Folk Culture Design Tokens
+   Seed inspiration: Terracotta (Kumkum), Marigold Saffron (Haldi),
+   Indigo (Neel), Sage (Mehendi), Khadi Sandstone (Light), Deep Temple Night (Dark)
+   ========================================================================== */
 
-  --ink-primary: #1f1a17;
-  --ink-secondary: #5a4e46;
-  --ink-muted: #7c6f66;
+:root,
+[data-theme='light'] {
+  color-scheme: light;
 
+  /* MD3 Primary — Terracotta / Kumkum */
+  --md-sys-color-primary: #b84a2c;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #ffdad0;
+  --md-sys-color-on-primary-container: #3d0f03;
+
+  /* MD3 Secondary — Marigold / Haldi Saffron */
+  --md-sys-color-secondary: #8c5910;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #ffdeae;
+  --md-sys-color-on-secondary-container: #2c1900;
+
+  /* MD3 Tertiary — Neel Indigo */
+  --md-sys-color-tertiary: #2c4257;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #d3e4f8;
+  --md-sys-color-on-tertiary-container: #0c1d2e;
+
+  /* MD3 Error */
+  --md-sys-color-error: #a62b2c;
+  --md-sys-color-on-error: #ffffff;
+  --md-sys-color-error-container: #ffdad8;
+  --md-sys-color-on-error-container: #410004;
+
+  /* MD3 Surfaces (Warm Khadi & Sandstone Tonal Hierarchy) */
+  --md-sys-color-background: #faf6f0;
+  --md-sys-color-on-background: #201a17;
+  --md-sys-color-surface: #fcf8f3;
+  --md-sys-color-surface-dim: #e7dfd4;
+  --md-sys-color-surface-bright: #fffdf9;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f7f1e8;
+  --md-sys-color-surface-container: #f2ebe0;
+  --md-sys-color-surface-container-high: #ebe2d5;
+  --md-sys-color-surface-container-highest: #e3d9ca;
+  --md-sys-color-on-surface: #201a17;
+  --md-sys-color-on-surface-variant: #574b43;
+  --md-sys-color-outline: #85766c;
+  --md-sys-color-outline-variant: #d9cdc0;
+  --md-sys-color-scrim: rgba(24, 18, 15, 0.54);
+  --md-sys-color-inverse-surface: #362e29;
+  --md-sys-color-inverse-on-surface: #fbefe5;
+  --md-sys-color-inverse-primary: #ffb59e;
+
+  /* MD3 State Layer Opacities */
+  --md-state-hover-opacity: 0.08;
+  --md-state-focus-opacity: 0.12;
+  --md-state-pressed-opacity: 0.14;
+
+  /* Cultural Brand Accents */
   --brand-terracotta: #b84a2c;
   --brand-terracotta-dark: #94381f;
   --brand-saffron: #d48b28;
   --brand-indigo: #2c4257;
   --brand-sage: #386641;
   --brand-plum: #8f2d56;
+  --brand-gold: #e5a93c;
 
-  --border-subtle: #e6dccf;
-  --border-strong: #d4c4b1;
+  /* Semantic Status Containers */
+  --status-success-bg: #dcefe0;
+  --status-success-ink: #1e4d29;
+  --status-warning-bg: #fdeccf;
+  --status-warning-ink: #7a4a06;
+  --status-info-bg: #dde9f5;
+  --status-info-ink: #1e3850;
+  --status-danger-bg: #ffdad8;
+  --status-danger-ink: #8c1d1f;
 
-  --status-success-bg: #e7f3ea;
-  --status-success-ink: #275933;
-  --status-warning-bg: #fcf2df;
-  --status-warning-ink: #8a5610;
-  --status-info-bg: #e8eff5;
-  --status-info-ink: #223b52;
-  --status-danger-bg: #fbe9e7;
-  --status-danger-ink: #9e2a2b;
+  /* Legacy / Semantic Aliases */
+  --bg-canvas: var(--md-sys-color-background);
+  --bg-surface: var(--md-sys-color-surface-container-lowest);
+  --bg-surface-warm: var(--md-sys-color-surface-container);
+  --bg-accent-soft: #fdf0ea;
+  --ink-primary: var(--md-sys-color-on-surface);
+  --ink-secondary: var(--md-sys-color-on-surface-variant);
+  --ink-muted: #76685f;
+  --border-subtle: var(--md-sys-color-outline-variant);
+  --border-strong: #c7b6a4;
 
+  /* Navbar glass & Hero */
+  --navbar-bg: rgba(250, 246, 240, 0.88);
+  --hero-gradient: linear-gradient(135deg, #2b1a14 0%, #612a1c 52%, #9a4f23 100%);
+  --hero-ink: #fffaf3;
+  --hero-muted: rgba(255, 248, 238, 0.88);
+  --hero-chip-bg: rgba(255, 255, 255, 0.14);
+  --hero-chip-border: rgba(255, 224, 178, 0.34);
+
+  /* MD3 Elevation Shadows */
+  --md-sys-elevation-1: 0 1px 3px rgba(32, 26, 23, 0.08), 0 1px 2px rgba(32, 26, 23, 0.05);
+  --md-sys-elevation-2: 0 4px 12px rgba(32, 26, 23, 0.08), 0 2px 4px rgba(32, 26, 23, 0.04);
+  --md-sys-elevation-3: 0 10px 26px rgba(32, 26, 23, 0.11), 0 4px 8px rgba(32, 26, 23, 0.05);
+  --md-sys-elevation-4: 0 18px 40px rgba(32, 26, 23, 0.14), 0 6px 12px rgba(32, 26, 23, 0.06);
+
+  --shadow-sm: var(--md-sys-elevation-1);
+  --shadow-md: var(--md-sys-elevation-2);
+  --shadow-lg: var(--md-sys-elevation-4);
+
+  /* MD3 Typography */
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-pill: 999px;
+  /* MD3 Shape Scale */
+  --md-sys-shape-corner-xs: 6px;
+  --md-sys-shape-corner-sm: 10px;
+  --md-sys-shape-corner-md: 16px;
+  --md-sys-shape-corner-lg: 22px;
+  --md-sys-shape-corner-xl: 28px;
+  --md-sys-shape-corner-full: 9999px;
 
-  --shadow-sm: 0 2px 8px rgba(31, 26, 23, 0.05);
-  --shadow-md: 0 8px 24px rgba(31, 26, 23, 0.08);
-  --shadow-lg: 0 18px 40px rgba(31, 26, 23, 0.12);
+  --radius-sm: var(--md-sys-shape-corner-sm);
+  --radius-md: var(--md-sys-shape-corner-md);
+  --radius-lg: var(--md-sys-shape-corner-lg);
+  --radius-pill: var(--md-sys-shape-corner-full);
 
-  --container-max: 1180px;
-  --transition-fast: 160ms ease;
+  /* MD3 Motion Tokens */
+  --md-motion-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-motion-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-motion-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --md-duration-short: 180ms;
+  --md-duration-medium: 320ms;
+  --md-duration-long: 480ms;
+
+  --container-max: 1200px;
+  --transition-fast: 180ms var(--md-motion-standard);
+}
+
+/* ==========================================================================
+   Dark Theme — Evening Courtyard & Diya Glow Palette
+   ========================================================================== */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* MD3 Primary — Warm Glowing Terracotta */
+  --md-sys-color-primary: #ffb59e;
+  --md-sys-color-on-primary: #5e1705;
+  --md-sys-color-primary-container: #7e2b14;
+  --md-sys-color-on-primary-container: #ffdad0;
+
+  /* MD3 Secondary — Warm Saffron Gold */
+  --md-sys-color-secondary: #f3bf6d;
+  --md-sys-color-on-secondary: #472a00;
+  --md-sys-color-secondary-container: #663f00;
+  --md-sys-color-on-secondary-container: #ffdeae;
+
+  /* MD3 Tertiary — Moonlight Indigo */
+  --md-sys-color-tertiary: #a9c7e6;
+  --md-sys-color-on-tertiary: #113049;
+  --md-sys-color-tertiary-container: #294661;
+  --md-sys-color-on-tertiary-container: #d3e4f8;
+
+  /* MD3 Error */
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-error-container: #8c1d1f;
+  --md-sys-color-on-error-container: #ffdad6;
+
+  /* MD3 Surfaces (Deep Warm Obsidian & Rosewood Tonal Hierarchy) */
+  --md-sys-color-background: #17120f;
+  --md-sys-color-on-background: #efe5dc;
+  --md-sys-color-surface: #1b1512;
+  --md-sys-color-surface-dim: #140f0c;
+  --md-sys-color-surface-bright: #3b312b;
+  --md-sys-color-surface-container-lowest: #120d0b;
+  --md-sys-color-surface-container-low: #211a16;
+  --md-sys-color-surface-container: #271f1b;
+  --md-sys-color-surface-container-high: #322823;
+  --md-sys-color-surface-container-highest: #3d322c;
+  --md-sys-color-on-surface: #efe5dc;
+  --md-sys-color-on-surface-variant: #cfc1b5;
+  --md-sys-color-outline: #988a7f;
+  --md-sys-color-outline-variant: #4c3f37;
+  --md-sys-color-scrim: rgba(8, 5, 4, 0.72);
+  --md-sys-color-inverse-surface: #efe5dc;
+  --md-sys-color-inverse-on-surface: #362e29;
+  --md-sys-color-inverse-primary: #b84a2c;
+
+  /* Cultural Brand Accents tuned for dark contrast */
+  --brand-terracotta: #e87756;
+  --brand-terracotta-dark: #cf5e3d;
+  --brand-saffron: #eeb04e;
+  --brand-indigo: #8bb4dc;
+  --brand-sage: #7bc488;
+  --brand-plum: #df7fa4;
+  --brand-gold: #f5c365;
+
+  /* Semantic Status Containers */
+  --status-success-bg: #1e3d25;
+  --status-success-ink: #b5e6be;
+  --status-warning-bg: #452e0d;
+  --status-warning-ink: #ffdba1;
+  --status-info-bg: #1d3246;
+  --status-info-ink: #c7dff7;
+  --status-danger-bg: #4c1718;
+  --status-danger-ink: #ffc4c0;
+
+  /* Legacy / Semantic Aliases */
+  --bg-canvas: var(--md-sys-color-background);
+  --bg-surface: var(--md-sys-color-surface-container-low);
+  --bg-surface-warm: var(--md-sys-color-surface-container);
+  --bg-accent-soft: rgba(232, 119, 86, 0.14);
+  --ink-primary: var(--md-sys-color-on-surface);
+  --ink-secondary: var(--md-sys-color-on-surface-variant);
+  --ink-muted: #a6978b;
+  --border-subtle: var(--md-sys-color-outline-variant);
+  --border-strong: #635349;
+
+  /* Navbar glass & Hero */
+  --navbar-bg: rgba(23, 18, 15, 0.86);
+  --hero-gradient: linear-gradient(135deg, #21120e 0%, #4d2116 55%, #753919 100%);
+  --hero-ink: #fff6ec;
+  --hero-muted: rgba(255, 240, 224, 0.84);
+  --hero-chip-bg: rgba(255, 214, 170, 0.14);
+  --hero-chip-border: rgba(255, 214, 170, 0.28);
+
+  /* MD3 Dark Elevation Shadows */
+  --md-sys-elevation-1: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --md-sys-elevation-2: 0 6px 16px rgba(0, 0, 0, 0.42);
+  --md-sys-elevation-3: 0 12px 28px rgba(0, 0, 0, 0.5);
+  --md-sys-elevation-4: 0 20px 44px rgba(0, 0, 0, 0.6);
+
+  --shadow-sm: var(--md-sys-elevation-1);
+  --shadow-md: var(--md-sys-elevation-2);
+  --shadow-lg: var(--md-sys-elevation-4);
 }

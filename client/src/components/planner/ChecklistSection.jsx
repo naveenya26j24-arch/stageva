@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import Badge from '../common/Badge';
+import Button from '../common/Button';
+import Card from '../common/Card';
 
 const categories = ['Choreography', 'Costume & Props', 'Music & Cues', 'Stage & Logistics'];
 
@@ -28,7 +30,7 @@ export default function ChecklistSection({
   }
 
   return (
-    <section className="card">
+    <Card as="section" variant="elevated">
       <div className="card-body stack-md">
         <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
           <div>
@@ -66,10 +68,10 @@ export default function ChecklistSection({
               </option>
             ))}
           </select>
-          <button type="submit" className="btn btn-primary" disabled={adding}>
+          <Button type="submit" variant="filled" disabled={adding}>
             <Plus size={16} />
             <span>Add Task</span>
-          </button>
+          </Button>
         </form>
 
         <div className="stack-sm">
@@ -97,19 +99,20 @@ export default function ChecklistSection({
                   </div>
                 </label>
 
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
+                <Button
+                  variant="text"
+                  size="sm"
+                  iconOnly
                   onClick={() => onRemoveItem(item._id)}
                   aria-label="Remove checklist task"
                 >
                   <Trash2 size={15} />
-                </button>
+                </Button>
               </div>
             ))
           )}
         </div>
       </div>
-    </section>
+    </Card>
   );
 }

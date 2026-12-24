@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { X } from 'lucide-react';
+import Button from './Button';
 
 export default function Modal({ isOpen, onClose, title, children }) {
   useEffect(() => {
@@ -30,14 +31,15 @@ export default function Modal({ isOpen, onClose, title, children }) {
       <div className="modal-panel">
         <div className="modal-header">
           <h3 style={{ margin: 0 }}>{title}</h3>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
+          <Button
+            variant="text"
+            size="sm"
+            iconOnly
             onClick={onClose}
             aria-label="Close modal"
           >
             <X size={18} />
-          </button>
+          </Button>
         </div>
         <div className="modal-body">{children}</div>
       </div>

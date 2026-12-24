@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { stagevaApi } from '../api/client';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
+import Button from '../components/common/Button';
+import FolkIcon from '../components/common/FolkIcon';
 import FolkFormCard from '../components/folk/FolkFormCard';
 import FolkFormFilterBar from '../components/folk/FolkFormFilterBar';
 import AddFolkFormModal from '../components/folk/AddFolkFormModal';
@@ -68,10 +70,13 @@ export default function ExplorerPage() {
   }
 
   return (
-    <div className="container stack-lg">
+    <div className="container stack-lg anim-enter">
       <div className="section-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="section-kicker">Cultural Archive</span>
+          <span className="section-kicker">
+            <FolkIcon name="mandala" size={14} />
+            Cultural Archive
+          </span>
           <h1 className="section-title">Folk Performance Explorer</h1>
           <p className="section-subtitle">
             Browse regional traditions by category, difficulty, instruments, and stage layout—or
@@ -79,14 +84,10 @@ export default function ExplorerPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setAddModalOpen(true)}
-        >
+        <Button variant="filled" onClick={() => setAddModalOpen(true)}>
           <Plus size={17} />
           <span>Add Folk Form</span>
-        </button>
+        </Button>
       </div>
 
       <FolkFormFilterBar
@@ -105,17 +106,13 @@ export default function ExplorerPage() {
           title="No matching folk forms found"
           description="Try clearing your search terms or resetting the region and difficulty filters."
           action={
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => setFilters(defaultFilters)}
-            >
+            <Button variant="outlined" onClick={() => setFilters(defaultFilters)}>
               Reset All Filters
-            </button>
+            </Button>
           }
         />
       ) : (
-        <div className="grid-3">
+        <div className="grid-3 anim-stagger">
           {forms.map((form) => (
             <FolkFormCard
               key={form._id}

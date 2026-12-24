@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from '../common/Modal';
+import Button from '../common/Button';
 
 export default function AddGuideModal({ isOpen, onClose, onSubmit }) {
   const [title, setTitle] = useState('');
@@ -120,12 +121,12 @@ export default function AddGuideModal({ isOpen, onClose, onSubmit }) {
         </div>
 
         <div className="row-wrap" style={{ justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <Button variant="outlined" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={saving}>
+          </Button>
+          <Button type="submit" variant="filled" disabled={saving}>
             {saving ? 'Saving...' : 'Save Guide'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>

@@ -1,6 +1,9 @@
-import { Link } from 'react-router-dom';
-import { MapPin, Clock, Music, ArrowRight, CalendarPlus } from 'lucide-react';
+import { MapPin, Clock, ArrowRight, CalendarPlus } from 'lucide-react';
 import Badge from '../common/Badge';
+import Button from '../common/Button';
+import Card from '../common/Card';
+import FolkIcon from '../common/FolkIcon';
+import { CategoryIllustration } from '../common/FolkIllustrations';
 
 const difficultyVariant = {
   Beginner: 'success',
@@ -10,14 +13,21 @@ const difficultyVariant = {
 
 export default function FolkFormCard({ form, onStartPlan }) {
   return (
-    <article className="card card-interactive stack-sm" style={{ display: 'flex', flexDirection: 'column' }}>
-      <div
-        className="card-accent-strip"
-        style={{ backgroundColor: form.accentColor || 'var(--brand-terracotta)' }}
+    <Card
+      as="article"
+      variant="elevated"
+      interactive
+      accentColor={form.accentColor || 'var(--brand-terracotta)'}
+      style={{ display: 'flex', flexDirection: 'column' }}
+    >
+      <CategoryIllustration
+        category={form.category}
+        accentColor={form.accentColor || '#b84a2c'}
       />
+
       <div
         className="card-body"
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', flex: 1 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: '0.78rem', flex: 1 }}
       >
         <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
           <Badge variant="info">{form.category}</Badge>
@@ -36,13 +46,22 @@ export default function FolkFormCard({ form, onStartPlan }) {
           </div>
         </div>
 
-        <p style={{ color: 'var(--ink-secondary)', fontSize: '0.92rem', flex: 1, marginBottom: 0 }}>
+        <p
+          style={{
+            color: 'var(--md-sys-color-on-surface-variant)',
+            fontSize: '0.92rem',
+            flex: 1,
+            marginBottom: 0,
+          }}
+        >
           {form.summary}
         </p>
 
         {form.instruments?.length > 0 ? (
           <div className="row-wrap" style={{ gap: '0.4rem' }}>
-            <Music size={14} color="var(--ink-muted)" />
+            <span style={{ color: 'var(--ink-muted)', display: 'inline-flex' }}>
+              <FolkIcon name="dhol" size={15} />
+            </span>
             {form.instruments.slice(0, 3).map((instrument) => (
               <Badge key={instrument} variant="outline">
                 {instrument}
@@ -55,8 +74,8 @@ export default function FolkFormCard({ form, onStartPlan }) {
           className="row-wrap"
           style={{
             justifyContent: 'space-between',
-            paddingTop: '0.65rem',
-            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '0.72rem',
+            borderTop: '1px solid var(--md-sys-color-outline-variant)',
           }}
         >
           <span className="row-wrap muted-text" style={{ fontSize: '0.82rem' }}>
@@ -66,23 +85,23 @@ export default function FolkFormCard({ form, onStartPlan }) {
 
           <div className="row-wrap" style={{ gap: '0.45rem' }}>
             {onStartPlan ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
+              <Button
+                variant="tonal"
+                size="sm"
                 onClick={() => onStartPlan(form)}
                 title="Create a performance plan for this form"
               >
                 <CalendarPlus size={14} />
                 <span>Plan</span>
-              </button>
+              </Button>
             ) : null}
-            <Link to={`/explore/${form.slug}`} className="btn btn-primary btn-sm">
+            <Button to={`/explore/${form.slug}`} variant="filled" size="sm">
               <span>Explore</span>
               <ArrowRight size={14} />
-            </Link>
+            </Button>
           </div>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

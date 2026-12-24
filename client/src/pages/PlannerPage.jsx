@@ -4,6 +4,8 @@ import { Plus } from 'lucide-react';
 import { stagevaApi } from '../api/client';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
+import Button from '../components/common/Button';
+import FolkIcon from '../components/common/FolkIcon';
 import PlanCard from '../components/planner/PlanCard';
 import CreatePlanModal from '../components/planner/CreatePlanModal';
 
@@ -56,10 +58,13 @@ export default function PlannerPage() {
   }
 
   return (
-    <div className="container stack-lg">
+    <div className="container stack-lg anim-enter">
       <div className="section-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="section-kicker">Ensemble Workspace</span>
+          <span className="section-kicker">
+            <FolkIcon name="stage" size={14} />
+            Ensemble Workspace
+          </span>
           <h1 className="section-title">Performance Planner</h1>
           <p className="section-subtitle">
             Organize upcoming folk showcases with auto-generated checklists, rehearsal logs,
@@ -67,27 +72,23 @@ export default function PlannerPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setCreateOpen(true)}
-        >
+        <Button variant="filled" onClick={() => setCreateOpen(true)}>
           <Plus size={17} />
           <span>New Performance Plan</span>
-        </button>
+        </Button>
       </div>
 
       <div className="surface-warm row-wrap" style={{ justifyContent: 'space-between' }}>
-        <div className="row-wrap">
+        <div className="row-wrap" role="tablist" aria-label="Filter plans by status">
           {statusTabs.map((tab) => (
-            <button
+            <Button
               key={tab}
-              type="button"
-              className={`btn btn-sm ${statusFilter === tab ? 'btn-primary' : 'btn-secondary'}`}
+              size="sm"
+              variant={statusFilter === tab ? 'tonal' : 'outlined'}
               onClick={() => setStatusFilter(tab)}
             >
               {tab}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -110,18 +111,14 @@ export default function PlannerPage() {
           title="No performance plans match this view"
           description="Create a new performance plan linked to any folk tradition to auto-generate your preparation checklist."
           action={
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setCreateOpen(true)}
-            >
+            <Button variant="filled" onClick={() => setCreateOpen(true)}>
               <Plus size={16} />
               <span>Create First Plan</span>
-            </button>
+            </Button>
           }
         />
       ) : (
-        <div className="grid-3">
+        <div className="grid-3 anim-stagger">
           {plans.map((plan) => (
             <PlanCard key={plan._id} plan={plan} onDelete={handleDeletePlan} />
           ))}

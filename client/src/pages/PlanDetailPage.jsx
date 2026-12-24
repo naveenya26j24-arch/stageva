@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Save, Trash2, ExternalLink } from 'lucide-react';
 import { stagevaApi } from '../api/client';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Badge from '../components/common/Badge';
+import Button from '../components/common/Button';
+import Card from '../components/common/Card';
 import ChecklistSection from '../components/planner/ChecklistSection';
 import RehearsalSection from '../components/planner/RehearsalSection';
 
@@ -110,35 +112,35 @@ export default function PlanDetailPage() {
 
   if (!plan) {
     return (
-      <div className="container stack-md">
-        <Link to="/planner" className="btn btn-secondary" style={{ width: 'fit-content' }}>
+      <div className="container stack-md anim-enter">
+        <Button to="/planner" variant="outlined" style={{ width: 'fit-content' }}>
           <ArrowLeft size={16} />
           <span>Back to Planner</span>
-        </Link>
+        </Button>
         <div className="alert-error">{error || 'Plan not found.'}</div>
       </div>
     );
   }
 
   return (
-    <div className="container stack-lg">
+    <div className="container stack-lg anim-enter">
       <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-        <Link to="/planner" className="btn btn-secondary">
+        <Button to="/planner" variant="outlined">
           <ArrowLeft size={16} />
           <span>All Performance Plans</span>
-        </Link>
+        </Button>
 
         <div className="row-wrap">
           {plan.folkForm?.slug ? (
-            <Link to={`/explore/${plan.folkForm.slug}`} className="btn btn-secondary">
+            <Button to={`/explore/${plan.folkForm.slug}`} variant="tonal">
               <ExternalLink size={15} />
               <span>View {plan.folkFormTitle} Guide</span>
-            </Link>
+            </Button>
           ) : null}
-          <button type="button" className="btn btn-danger" onClick={handleDeletePlan}>
+          <Button variant="danger" onClick={handleDeletePlan}>
             <Trash2 size={15} />
             <span>Delete Plan</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -161,7 +163,7 @@ export default function PlanDetailPage() {
           />
         </div>
 
-        <aside className="card">
+        <Card as="aside" variant="elevated" className="sticky-aside">
           <div className="card-body stack-md">
             <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
               <h3 style={{ margin: 0 }}>Production Details</h3>
@@ -298,13 +300,13 @@ export default function PlanDetailPage() {
                 </div>
               ) : null}
 
-              <button type="submit" className="btn btn-primary" disabled={saving}>
+              <Button type="submit" variant="filled" disabled={saving}>
                 <Save size={16} />
                 <span>{saving ? 'Saving...' : 'Save Production Details'}</span>
-              </button>
+              </Button>
             </form>
           </div>
-        </aside>
+        </Card>
       </div>
     </div>
   );

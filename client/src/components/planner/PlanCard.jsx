@@ -1,6 +1,8 @@
-import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Users, ArrowRight, Trash2 } from 'lucide-react';
 import Badge from '../common/Badge';
+import Button from '../common/Button';
+import Card from '../common/Card';
+import FolkIcon from '../common/FolkIcon';
 
 const statusVariants = {
   Draft: 'default',
@@ -15,18 +17,19 @@ export default function PlanCard({ plan, onDelete }) {
   const totalCount = (plan.checklist || []).length;
 
   return (
-    <article className="card card-interactive">
-      <div
-        className="card-accent-strip"
-        style={{
-          backgroundColor:
-            plan.folkForm?.accentColor || 'var(--brand-indigo)',
-        }}
-      />
+    <Card
+      as="article"
+      variant="elevated"
+      interactive
+      accentColor={plan.folkForm?.accentColor || 'var(--brand-indigo)'}
+    >
       <div className="card-body stack-sm">
         <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
           <Badge variant={statusVariants[plan.status] || 'default'}>{plan.status}</Badge>
-          <Badge variant="outline">{plan.stageType}</Badge>
+          <Badge variant="outline">
+            <FolkIcon name="stage" size={12} />
+            {plan.stageType}
+          </Badge>
         </div>
 
         <div>
@@ -36,7 +39,14 @@ export default function PlanCard({ plan, onDelete }) {
           </div>
         </div>
 
-        <div className="stack-sm" style={{ gap: '0.35rem', fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
+        <div
+          className="stack-sm"
+          style={{
+            gap: '0.35rem',
+            fontSize: '0.86rem',
+            color: 'var(--md-sys-color-on-surface-variant)',
+          }}
+        >
           <div className="row-wrap" style={{ gap: '0.45rem' }}>
             <Users size={14} />
             <span>{plan.performerGroup}</span>
@@ -56,9 +66,15 @@ export default function PlanCard({ plan, onDelete }) {
         <div>
           <div
             className="row-wrap"
-            style={{ justifyContent: 'space-between', fontSize: '0.82rem', marginBottom: '0.35rem' }}
+            style={{
+              justifyContent: 'space-between',
+              fontSize: '0.82rem',
+              marginBottom: '0.35rem',
+            }}
           >
-            <span>Readiness ({completedCount}/{totalCount} tasks)</span>
+            <span>
+              Readiness ({completedCount}/{totalCount} tasks)
+            </span>
             <strong>{readiness}%</strong>
           </div>
           <div className="progress-track">
@@ -70,8 +86,8 @@ export default function PlanCard({ plan, onDelete }) {
           className="row-wrap"
           style={{
             justifyContent: 'space-between',
-            paddingTop: '0.55rem',
-            borderTop: '1px solid var(--border-subtle)',
+            paddingTop: '0.6rem',
+            borderTop: '1px solid var(--md-sys-color-outline-variant)',
           }}
         >
           <span className="muted-text" style={{ fontSize: '0.82rem' }}>
@@ -80,22 +96,23 @@ export default function PlanCard({ plan, onDelete }) {
 
           <div className="row-wrap" style={{ gap: '0.45rem' }}>
             {onDelete ? (
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
+              <Button
+                variant="danger"
+                size="sm"
+                iconOnly
                 onClick={() => onDelete(plan)}
                 aria-label={`Delete ${plan.title}`}
               >
                 <Trash2 size={14} />
-              </button>
+              </Button>
             ) : null}
-            <Link to={`/planner/${plan._id}`} className="btn btn-primary btn-sm">
+            <Button to={`/planner/${plan._id}`} variant="filled" size="sm">
               <span>Open Plan</span>
               <ArrowRight size={14} />
-            </Link>
+            </Button>
           </div>
         </div>
       </div>
-    </article>
+    </Card>
   );
 }

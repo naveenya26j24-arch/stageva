@@ -1,4 +1,5 @@
 import { RotateCcw } from 'lucide-react';
+import Button from '../common/Button';
 
 export default function FolkFormFilterBar({
   filters,
@@ -79,10 +80,10 @@ export default function FolkFormFilterBar({
         </select>
       </div>
 
-      <button type="button" className="btn btn-secondary" onClick={onReset}>
+      <Button variant="outlined" onClick={onReset}>
         <RotateCcw size={15} />
         <span>Reset</span>
-      </button>
+      </Button>
     </div>
   );
 }

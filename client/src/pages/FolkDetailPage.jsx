@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CalendarPlus,
   Clock,
   MapPin,
-  Music,
   Shirt,
   Users,
   Sparkles,
@@ -13,6 +12,10 @@ import {
 import { stagevaApi } from '../api/client';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import Badge from '../components/common/Badge';
+import Button from '../components/common/Button';
+import Card from '../components/common/Card';
+import FolkIcon from '../components/common/FolkIcon';
+import { CategoryIllustration } from '../components/common/FolkIllustrations';
 import CreatePlanModal from '../components/planner/CreatePlanModal';
 
 export default function FolkDetailPage() {
@@ -53,38 +56,38 @@ export default function FolkDetailPage() {
 
   if (error || !form) {
     return (
-      <div className="container stack-md">
-        <Link to="/explore" className="btn btn-secondary" style={{ width: 'fit-content' }}>
+      <div className="container stack-md anim-enter">
+        <Button to="/explore" variant="outlined" style={{ width: 'fit-content' }}>
           <ArrowLeft size={16} />
           <span>Back to Explorer</span>
-        </Link>
+        </Button>
         <div className="alert-error">{error || 'Folk form could not be loaded.'}</div>
       </div>
     );
   }
 
   return (
-    <div className="container stack-lg">
+    <div className="container stack-lg anim-enter">
       <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-        <Link to="/explore" className="btn btn-secondary">
+        <Button to="/explore" variant="outlined">
           <ArrowLeft size={16} />
           <span>All Folk Forms</span>
-        </Link>
+        </Button>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setPlanModalOpen(true)}
-        >
+        <Button variant="filled" onClick={() => setPlanModalOpen(true)}>
           <CalendarPlus size={17} />
           <span>Plan a {form.title} Performance</span>
-        </button>
+        </Button>
       </div>
 
-      <section className="card">
-        <div
-          className="card-accent-strip"
-          style={{ backgroundColor: form.accentColor || 'var(--brand-terracotta)' }}
+      <Card
+        as="section"
+        variant="elevated"
+        accentColor={form.accentColor || 'var(--brand-terracotta)'}
+      >
+        <CategoryIllustration
+          category={form.category}
+          accentColor={form.accentColor || '#b84a2c'}
         />
         <div className="card-body stack-md">
           <div className="row-wrap">
@@ -97,12 +100,21 @@ export default function FolkDetailPage() {
 
           <div>
             <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)' }}>{form.title}</h1>
-            <p style={{ fontSize: '1.06rem', color: 'var(--ink-secondary)', marginBottom: 0 }}>
+            <p
+              style={{
+                fontSize: '1.06rem',
+                color: 'var(--md-sys-color-on-surface-variant)',
+                marginBottom: 0,
+              }}
+            >
               {form.summary}
             </p>
           </div>
 
-          <div className="row-wrap" style={{ gap: '1.5rem', color: 'var(--ink-secondary)' }}>
+          <div
+            className="row-wrap"
+            style={{ gap: '1.5rem', color: 'var(--md-sys-color-on-surface-variant)' }}
+          >
             <span className="row-wrap">
               <Users size={16} />
               <strong>Ensemble:</strong> {form.ensembleSize}
@@ -113,29 +125,34 @@ export default function FolkDetailPage() {
             </span>
           </div>
         </div>
-      </section>
+      </Card>
 
       <div className="detail-layout">
         <div className="stack-md">
-          <article className="card">
+          <Card as="article" variant="elevated">
             <div className="card-body stack-sm">
               <h3>Origin &amp; Historical Roots</h3>
               <p style={{ marginBottom: 0 }}>{form.originHistory}</p>
             </div>
-          </article>
+          </Card>
 
           {form.culturalSignificance ? (
-            <article className="card">
+            <Card as="article" variant="elevated">
               <div className="card-body stack-sm">
                 <h3>Cultural Significance</h3>
                 <p style={{ marginBottom: 0 }}>{form.culturalSignificance}</p>
               </div>
-            </article>
+            </Card>
           ) : null}
 
-          <article className="card">
+          <Card as="article" variant="elevated">
             <div className="card-body stack-sm">
-              <h3>Rhythm, Tempo &amp; Stage Formation</h3>
+              <h3 className="row-wrap">
+                <span style={{ color: 'var(--md-sys-color-primary)', display: 'inline-flex' }}>
+                  <FolkIcon name="stage" size={19} />
+                </span>
+                <span>Rhythm, Tempo &amp; Stage Formation</span>
+              </h3>
               <p>
                 <strong>Rhythm &amp; Tempo:</strong> {form.rhythmAndTempo}
               </p>
@@ -143,10 +160,10 @@ export default function FolkDetailPage() {
                 <strong>Stage Formation:</strong> {form.stageFormation}
               </p>
             </div>
-          </article>
+          </Card>
 
           {form.rehearsalTips?.length > 0 ? (
-            <article className="card">
+            <Card as="article" variant="elevated">
               <div className="card-body stack-sm">
                 <h3 className="row-wrap">
                   <Sparkles size={18} color="var(--brand-terracotta)" />
@@ -160,15 +177,17 @@ export default function FolkDetailPage() {
                   ))}
                 </ul>
               </div>
-            </article>
+            </Card>
           ) : null}
         </div>
 
-        <aside className="stack-md">
-          <div className="card">
+        <aside className="stack-md sticky-aside">
+          <Card variant="filled">
             <div className="card-body stack-sm">
               <h3 className="row-wrap">
-                <Music size={18} color="var(--brand-terracotta)" />
+                <span style={{ color: 'var(--brand-terracotta)', display: 'inline-flex' }}>
+                  <FolkIcon name="dhol" size={19} />
+                </span>
                 <span>Traditional Instruments</span>
               </h3>
               {form.instruments?.length > 0 ? (
@@ -183,9 +202,9 @@ export default function FolkDetailPage() {
                 <p className="muted-text">Acoustic folk accompaniment.</p>
               )}
             </div>
-          </div>
+          </Card>
 
-          <div className="card">
+          <Card variant="filled">
             <div className="card-body stack-sm">
               <h3 className="row-wrap">
                 <Shirt size={18} color="var(--brand-indigo)" />
@@ -203,7 +222,7 @@ export default function FolkDetailPage() {
                 <p className="muted-text">Traditional regional attire.</p>
               )}
             </div>
-          </div>
+          </Card>
         </aside>
       </div>
 

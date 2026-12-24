@@ -3,6 +3,8 @@ import { Plus } from 'lucide-react';
 import { stagevaApi } from '../api/client';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import EmptyState from '../components/common/EmptyState';
+import Button from '../components/common/Button';
+import FolkIcon from '../components/common/FolkIcon';
 import StageGuideCard from '../components/resources/StageGuideCard';
 import AddGuideModal from '../components/resources/AddGuideModal';
 
@@ -49,10 +51,13 @@ export default function ResourcesPage() {
   }
 
   return (
-    <div className="container stack-lg">
+    <div className="container stack-lg anim-enter">
       <div className="section-header" style={{ marginBottom: 0 }}>
         <div>
-          <span className="section-kicker">Practical Field Manual</span>
+          <span className="section-kicker">
+            <FolkIcon name="lotus" size={14} />
+            Practical Field Manual
+          </span>
           <h1 className="section-title">Stagecraft &amp; Learning Guides</h1>
           <p className="section-subtitle">
             Actionable guidance on acoustic miking, costume maintenance, warm-up routines, and
@@ -60,27 +65,23 @@ export default function ResourcesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => setModalOpen(true)}
-        >
+        <Button variant="filled" onClick={() => setModalOpen(true)}>
           <Plus size={17} />
           <span>Add Guide</span>
-        </button>
+        </Button>
       </div>
 
       <div className="surface-warm row-wrap" style={{ justifyContent: 'space-between' }}>
-        <div className="row-wrap">
+        <div className="row-wrap" role="tablist" aria-label="Filter guides by category">
           {categories.map((cat) => (
-            <button
+            <Button
               key={cat}
-              type="button"
-              className={`btn btn-sm ${selectedCategory === cat ? 'btn-primary' : 'btn-secondary'}`}
+              size="sm"
+              variant={selectedCategory === cat ? 'tonal' : 'outlined'}
               onClick={() => setSelectedCategory(cat)}
             >
               {cat}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -103,20 +104,19 @@ export default function ResourcesPage() {
           title="No guides match this filter"
           description="Try selecting All categories or clearing the search input."
           action={
-            <button
-              type="button"
-              className="btn btn-secondary"
+            <Button
+              variant="outlined"
               onClick={() => {
                 setSelectedCategory('All');
                 setSearch('');
               }}
             >
               Reset Filters
-            </button>
+            </Button>
           }
         />
       ) : (
-        <div className="grid-2">
+        <div className="grid-2 anim-stagger">
           {guides.map((guide) => (
             <StageGuideCard key={guide._id} guide={guide} />
           ))}

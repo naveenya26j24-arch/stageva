@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Modal from '../common/Modal';
+import Button from '../common/Button';
 
 const initialState = {
   title: '',
@@ -238,12 +239,12 @@ export default function AddFolkFormModal({ isOpen, onClose, onSubmit }) {
         </div>
 
         <div className="row-wrap" style={{ justifyContent: 'flex-end', marginTop: '0.5rem' }}>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <Button variant="outlined" onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
+          </Button>
+          <Button type="submit" variant="filled" disabled={submitting}>
             {submitting ? 'Saving...' : 'Add to Library'}
-          </button>
+          </Button>
         </div>
       </form>
     </Modal>
