@@ -1,0 +1,44 @@
+:root {
+  --bg-canvas: #faf6f0;
+  --bg-surface: #ffffff;
+  --bg-surface-warm: #f3ece1;
+  --bg-accent-soft: #fdf2eb;
+
+  --ink-primary: #1f1a17;
+  --ink-secondary: #5a4e46;
+  --ink-muted: #7c6f66;
+
+  --brand-terracotta: #b84a2c;
+  --brand-terracotta-dark: #94381f;
+  --brand-saffron: #d48b28;
+  --brand-indigo: #2c4257;
+  --brand-sage: #386641;
+  --brand-plum: #8f2d56;
+
+  --border-subtle: #e6dccf;
+  --border-strong: #d4c4b1;
+
+  --status-success-bg: #e7f3ea;
+  --status-success-ink: #275933;
+  --status-warning-bg: #fcf2df;
+  --status-warning-ink: #8a5610;
+  --status-info-bg: #e8eff5;
+  --status-info-ink: #223b52;
+  --status-danger-bg: #fbe9e7;
+  --status-danger-ink: #9e2a2b;
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 8px rgba(31, 26, 23, 0.05);
+  --shadow-md: 0 8px 24px rgba(31, 26, 23, 0.08);
+  --shadow-lg: 0 18px 40px rgba(31, 26, 23, 0.12);
+
+  --container-max: 1180px;
+  --transition-fast: 160ms ease;
+}
