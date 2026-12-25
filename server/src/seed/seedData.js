@@ -1,6 +1,7 @@
 import { FolkForm } from '../models/FolkForm.js';
 import { PerformancePlan } from '../models/PerformancePlan.js';
 import { StageGuide } from '../models/StageGuide.js';
+import { FolkVideo } from '../models/FolkVideo.js';
 import { indianFolkLibrarySeed } from './indianFolkSeed.js';
 
 export const folkFormsSeed = [
@@ -423,6 +424,97 @@ export async function ensureSeedData({ force = false } = {}) {
       updateOne: {
         filter: { slug: article.slug },
         update: { $set: article },
+        upsert: true,
+      },
+    }))
+  );
+
+  const folkVideosSeed = [
+    {
+      title: 'Karagattam — Temple Festival Pot Balancing Showcase',
+      slug: 'karagattam-temple-pot-balancing',
+      category: 'Folk Dance',
+      region: 'South India',
+      folkFormSlug: 'karagattam',
+      duration: '08:15',
+      thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Karakattam.jpg/640px-Karakattam.jpg',
+      videoUrl: 'https://www.youtube.com/results?search_query=Karagattam+Tamil+Nadu+folk+dance+performance',
+      sourceLabel: 'YouTube Cultural Performance Search (External Playback)',
+      description:
+        'Study rhythmic pot-balancing posture, kneeling turns, and Nadaswaram-Thavil accompaniment in Tamil Nadu festival performances.',
+    },
+    {
+      title: 'Oyilattam — Synchronized Graceful Row Formations',
+      slug: 'oyilattam-synchronized-formations',
+      category: 'Folk Dance',
+      region: 'South India',
+      folkFormSlug: 'oyilattam',
+      duration: '06:40',
+      thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Oyilattam.jpg/640px-Oyilattam.jpg',
+      videoUrl: 'https://www.youtube.com/results?search_query=Oyilattam+Tamil+folk+dance',
+      sourceLabel: 'YouTube Cultural Performance Search (External Playback)',
+      description:
+        'Observe crossing diagonal lines, ankle-bell articulation, and colored handkerchief cues during Oyilattam ensembles.',
+    },
+    {
+      title: 'Therukoothu — Street Theatre Entry & Crown Stagecraft',
+      slug: 'therukoothu-street-theatre-entry',
+      category: 'Folk Theatre',
+      region: 'South India',
+      folkFormSlug: 'therukoothu',
+      duration: '11:20',
+      thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Therukoothu.jpg/640px-Therukoothu.jpg',
+      videoUrl: 'https://www.youtube.com/results?search_query=Therukoothu+Tamil+Nadu+street+theatre',
+      sourceLabel: 'YouTube Cultural Performance Search (External Playback)',
+      description:
+        'Explore half-curtain character reveals, virutham singing, and rapid kirukku spins with ornate wooden Kireedam crowns.',
+    },
+    {
+      title: 'Parai Attam — Frame Drum Cadence & Ensemble Jumps',
+      slug: 'parai-attam-frame-drum-cadence',
+      category: 'Percussion Ensemble',
+      region: 'South India',
+      folkFormSlug: 'parai-attam',
+      duration: '07:05',
+      thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Parai_attam.jpg/640px-Parai_attam.jpg',
+      videoUrl: 'https://www.youtube.com/results?search_query=Parai+Attam+folk+drum+dance',
+      sourceLabel: 'YouTube Cultural Performance Search (External Playback)',
+      description:
+        'Break down stick-stroke coordination, V-wedge formations, and collective stamina drills in Parai Attam.',
+    },
+    {
+      title: 'Theyyam — Chenda Melam & Sacred Kavu Procession',
+      slug: 'theyyam-chenda-melam-kavu',
+      category: 'Ritual & Narrative',
+      region: 'South India',
+      folkFormSlug: 'theyyam',
+      duration: '12:50',
+      thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Theyyam_of_Kerala.jpg/640px-Theyyam_of_Kerala.jpg',
+      videoUrl: 'https://www.youtube.com/results?search_query=Theyyam+Kerala+ritual+performance',
+      sourceLabel: 'YouTube Cultural Performance Search (External Playback)',
+      description:
+        'Witness North Malabar Chenda percussion crescendos, Thottam vocal chanting, and towering Mudi headgear choreography.',
+    },
+    {
+      title: 'Mayilattam & Poikkal Kuthirai — Stilt & Costume Mechanics',
+      slug: 'mayilattam-poikkal-kuthirai-mechanics',
+      category: 'Stagecraft Tutorial',
+      region: 'South India',
+      folkFormSlug: 'poikkal-kuthirai-attam',
+      duration: '09:10',
+      thumbnailUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Poikkal_kuthirai_aattam.jpg/640px-Poikkal_kuthirai_aattam.jpg',
+      videoUrl: 'https://www.youtube.com/results?search_query=Poikkal+Kuthirai+Attam+Mayilattam',
+      sourceLabel: 'YouTube Cultural Performance Search (External Playback)',
+      description:
+        'Learn how performers balance on wooden stilts and operate articulated peacock-beak and dummy-horse costumes.',
+    },
+  ];
+
+  await FolkVideo.bulkWrite(
+    folkVideosSeed.map((video) => ({
+      updateOne: {
+        filter: { slug: video.slug },
+        update: { $set: video },
         upsert: true,
       },
     }))

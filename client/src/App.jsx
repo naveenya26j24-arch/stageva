@@ -14,6 +14,8 @@ import { PlannerPage } from './pages/PlannerPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
 import { GuidesPage } from './pages/GuidesPage';
 import { GuideDetailPage } from './pages/GuideDetailPage';
+import { VideoLibraryPage } from './pages/VideoLibraryPage';
+import { VideoDetailPage } from './pages/VideoDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -60,6 +62,8 @@ function AppLayout({ showToast }) {
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/guides/:identifier" element={<GuideDetailPage />} />
+          <Route path="/videos" element={<VideoLibraryPage />} />
+          <Route path="/videos/:identifier" element={<VideoDetailPage />} />
           <Route path="/learning" element={<GuidesPage />} />
           <Route path="/login" element={<LoginPage showToast={showToast} />} />
           <Route path="/register" element={<RegisterPage showToast={showToast} />} />

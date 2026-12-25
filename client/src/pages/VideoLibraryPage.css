@@ -1,0 +1,53 @@
+.video-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.video-card__thumb {
+  position: relative;
+  height: 190px;
+  background: linear-gradient(135deg, #2b1a14, #612a1c);
+  overflow: hidden;
+}
+
+.video-card__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+  transition: transform 300ms ease;
+}
+
+.video-card:hover .video-card__thumb img {
+  transform: scale(1.04);
+}
+
+.video-card__play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(18, 13, 11, 0.28);
+  color: #ffffff;
+}
+
+.video-card__duration {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(18, 13, 11, 0.8);
+  color: #fff6ec;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.video-card__body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}

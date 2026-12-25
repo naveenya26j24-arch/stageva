@@ -6,6 +6,7 @@ import adminRoutes from './adminRoutes.js';
 import folkFormRoutes from './folkFormRoutes.js';
 import planRoutes from './planRoutes.js';
 import resourceRoutes from './resourceRoutes.js';
+import videoRoutes from './videoRoutes.js';
 
 const router = Router();
 
@@ -25,5 +26,6 @@ router.use('/admin', adminRoutes);
 router.use('/folk-forms', folkFormRoutes);
 router.use('/plans', planRoutes);
 router.use('/resources', resourceRoutes);
+router.use('/videos', videoRoutes);
 
 export default router;
