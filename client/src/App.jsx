@@ -13,6 +13,7 @@ import { FolkDetailPage } from './pages/FolkDetailPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
 import { CalendarPage } from './pages/CalendarPage';
+import { ProgressDashboardPage } from './pages/ProgressDashboardPage';
 import { GuidesPage } from './pages/GuidesPage';
 import { GuideDetailPage } from './pages/GuideDetailPage';
 import { VideoLibraryPage } from './pages/VideoLibraryPage';
@@ -64,6 +65,7 @@ function AppLayout({ showToast }) {
           <Route path="/planner" element={<PlannerPage showToast={showToast} />} />
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
           <Route path="/calendar" element={<CalendarPage showToast={showToast} />} />
+          <Route path="/progress" element={<ProgressDashboardPage showToast={showToast} />} />
           <Route path="/guides" element={<GuidesPage showToast={showToast} />} />
           <Route path="/guides/:identifier" element={<GuideDetailPage />} />
           <Route path="/videos" element={<VideoLibraryPage />} />

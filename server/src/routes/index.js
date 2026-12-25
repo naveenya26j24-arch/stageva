@@ -11,6 +11,7 @@ import galleryRoutes from './galleryRoutes.js';
 import bookmarkRoutes from './bookmarkRoutes.js';
 import quizRoutes from './quizRoutes.js';
 import calendarRoutes from './calendarRoutes.js';
+import milestoneRoutes from './milestoneRoutes.js';
 
 const router = Router();
 
@@ -35,5 +36,6 @@ router.use('/gallery', galleryRoutes);
 router.use('/bookmarks', bookmarkRoutes);
 router.use('/quiz', quizRoutes);
 router.use('/calendar', calendarRoutes);
+router.use('/milestones', milestoneRoutes);
 
 export default router;

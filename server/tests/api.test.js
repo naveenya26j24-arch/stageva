@@ -344,6 +344,31 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
       method: 'DELETE',
     });
     assert.equal(calDel.status, 200);
+
+    // Milestones & Progress Dashboard
+    const msCreate = await fetch(`${baseUrl}/api/milestones`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Finalize Karagattam Ensemble Costumes',
+        targetDate: '2026-12-27',
+        status: 'In Progress',
+        progressPercent: 60,
+      }),
+    });
+    assert.equal(msCreate.status, 201);
+    const msCreatedBody = await msCreate.json();
+
+    const progressDash = await fetch(`${baseUrl}/api/milestones/dashboard`);
+    assert.equal(progressDash.status, 200);
+    const progressBody = await progressDash.json();
+    assert.ok(progressBody.data.summary.totalMilestones >= 1);
+    assert.ok(Array.isArray(progressBody.data.categoryBreakdown));
+
+    const msDel = await fetch(`${baseUrl}/api/milestones/${msCreatedBody.data._id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(msDel.status, 200);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();

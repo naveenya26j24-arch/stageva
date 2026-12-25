@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CalendarCheck2, Plus, Calendar } from 'lucide-react';
+import { CalendarCheck2, Plus, Calendar, TrendingUp } from 'lucide-react';
 import { planService } from '../services/planService';
 import { folkFormService } from '../services/folkFormService';
 import { useAsync } from '../hooks/useAsync';
@@ -70,6 +70,12 @@ export function PlannerPage({ showToast }) {
             <Button variant="outline">
               <Calendar size={16} />
               <span>Calendar</span>
+            </Button>
+          </Link>
+          <Link to="/progress">
+            <Button variant="outline">
+              <TrendingUp size={16} />
+              <span>Progress Dashboard</span>
             </Button>
           </Link>
           <Button onClick={() => setModalOpen(true)}>

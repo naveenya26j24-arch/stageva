@@ -1,0 +1,53 @@
+.progress-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 20px;
+}
+
+.progress-chart-card {
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+
+.progress-chart-box {
+  position: relative;
+  height: 270px;
+  width: 100%;
+}
+
+.progress-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.milestone-item {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+  background: var(--bg-page);
+  display: grid;
+  gap: 8px;
+}
+
+.milestone-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  overflow: hidden;
+}
+
+.milestone-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+}
+
+@media (max-width: 900px) {
+  .progress-charts-grid,
+  .progress-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
