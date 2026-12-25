@@ -12,6 +12,7 @@ import { FolkDetailPage } from './pages/FolkDetailPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
 import { GuidesPage } from './pages/GuidesPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AuthAccessPage } from './pages/AuthAccessPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -54,6 +55,7 @@ function AppLayout({ showToast }) {
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/learning" element={<GuidesPage />} />
           <Route path="/login" element={<AuthAccessPage />} />
+          <Route path="/register" element={<RegisterPage showToast={showToast} />} />
           <Route
             path="/profile"
             element={

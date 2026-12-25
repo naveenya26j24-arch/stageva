@@ -40,15 +40,15 @@ export function AuthAccessPage() {
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            <Link to="/explore">
+            <Link to="/register">
               <Button variant="primary">
                 <Lock size={16} />
-                <span>Browse Public Library</span>
+                <span>Create Account</span>
                 <ArrowRight size={16} />
               </Button>
             </Link>
-            <Link to="/">
-              <Button variant="outline">Back to Home</Button>
+            <Link to="/explore">
+              <Button variant="outline">Browse Library</Button>
             </Link>
           </div>
         </div>
