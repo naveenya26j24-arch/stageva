@@ -5,9 +5,10 @@ import { useAsync } from '../hooks/useAsync';
 import { Card } from '../components/common/Card';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
+import { BookmarkButton } from '../components/common/BookmarkButton';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 
-export function VideoDetailPage() {
+export function VideoDetailPage({ showToast }) {
   const { identifier } = useParams();
   const { data: video, loading, error } = useAsync(
     () => videoService.getById(identifier),
@@ -55,6 +56,16 @@ export function VideoDetailPage() {
           <p style={{ color: 'var(--text-secondary)', fontSize: '1.02rem' }}>{video.description}</p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <BookmarkButton
+              itemType="video"
+              itemId={video._id}
+              title={video.title}
+              subtitle={video.region}
+              category={video.category}
+              routePath={`/videos/${video.slug}`}
+              size="lg"
+              showToast={showToast}
+            />
             <a href={video.videoUrl} target="_blank" rel="noopener noreferrer">
               <Button size="lg">
                 <PlayCircle size={18} />

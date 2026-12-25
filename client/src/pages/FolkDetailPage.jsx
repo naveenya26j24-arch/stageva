@@ -19,6 +19,7 @@ import { planService } from '../services/planService';
 import { useAsync } from '../hooks/useAsync';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
+import { BookmarkButton } from '../components/common/BookmarkButton';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { CategoryIllustration } from '../components/common/FolkIllustrations';
 import { PlanFormModal } from '../components/planner/PlanFormModal';
@@ -83,6 +84,16 @@ export function FolkDetailPage({ showToast }) {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            <BookmarkButton
+              itemType="performance"
+              itemId={form._id}
+              title={form.title}
+              subtitle={`${form.originPlace} (${form.region})`}
+              category={form.category}
+              routePath={`/explore/${form.slug}`}
+              size="md"
+              showToast={showToast}
+            />
             {form.videoUrl ? (
               <a href={form.videoUrl} target="_blank" rel="noopener noreferrer">
                 <Button variant="outline">

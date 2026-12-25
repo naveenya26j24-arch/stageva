@@ -8,6 +8,7 @@ import planRoutes from './planRoutes.js';
 import resourceRoutes from './resourceRoutes.js';
 import videoRoutes from './videoRoutes.js';
 import galleryRoutes from './galleryRoutes.js';
+import bookmarkRoutes from './bookmarkRoutes.js';
 
 const router = Router();
 
@@ -29,5 +30,6 @@ router.use('/plans', planRoutes);
 router.use('/resources', resourceRoutes);
 router.use('/videos', videoRoutes);
 router.use('/gallery', galleryRoutes);
+router.use('/bookmarks', bookmarkRoutes);
 
 export default router;

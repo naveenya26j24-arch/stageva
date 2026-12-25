@@ -61,12 +61,12 @@ function AppLayout({ showToast }) {
           <Route path="/explore/:identifier" element={<FolkDetailPage showToast={showToast} />} />
           <Route path="/planner" element={<PlannerPage showToast={showToast} />} />
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
-          <Route path="/guides" element={<GuidesPage />} />
+          <Route path="/guides" element={<GuidesPage showToast={showToast} />} />
           <Route path="/guides/:identifier" element={<GuideDetailPage />} />
           <Route path="/videos" element={<VideoLibraryPage />} />
-          <Route path="/videos/:identifier" element={<VideoDetailPage />} />
+          <Route path="/videos/:identifier" element={<VideoDetailPage showToast={showToast} />} />
           <Route path="/gallery" element={<ImageGalleryPage />} />
-          <Route path="/learning" element={<GuidesPage />} />
+          <Route path="/learning" element={<GuidesPage showToast={showToast} />} />
           <Route path="/login" element={<LoginPage showToast={showToast} />} />
           <Route path="/register" element={<RegisterPage showToast={showToast} />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage showToast={showToast} />} />

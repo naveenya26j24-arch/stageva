@@ -15,6 +15,7 @@ import { useDebounce } from '../hooks/useDebounce';
 import { SearchFilterBar } from '../components/common/SearchFilterBar';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
+import { BookmarkButton } from '../components/common/BookmarkButton';
 import { Card } from '../components/common/Card';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
@@ -30,18 +31,9 @@ const GUIDE_CATEGORIES = [
   'Glossary',
 ];
 
-function readSavedGuides() {
-  try {
-    return JSON.parse(localStorage.getItem('stageva_saved_guides') || '[]');
-  } catch {
-    return [];
-  }
-}
-
-export function GuidesPage() {
+export function GuidesPage({ showToast }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
-  const [savedIds, setSavedIds] = useState(readSavedGuides);
   const debouncedSearch = useDebounce(search, 250);
 
   const {
@@ -52,20 +44,6 @@ export function GuidesPage() {
     () => resourceService.listGuides({ search: debouncedSearch, category }),
     [debouncedSearch, category]
   );
-
-  function toggleSaved(guideId) {
-    setSavedIds((prev) => {
-      const next = prev.includes(guideId)
-        ? prev.filter((id) => id !== guideId)
-        : [...prev, guideId];
-      try {
-        localStorage.setItem('stageva_saved_guides', JSON.stringify(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  }
 
   return (
     <div className="container page-section">
@@ -120,7 +98,6 @@ export function GuidesPage() {
       ) : (
         <div className="guides-list">
           {guides.map((guide) => {
-            const isBookmarked = savedIds.includes(guide._id);
             const detailPath = `/guides/${guide.slug || guide._id}`;
 
             return (
@@ -138,15 +115,15 @@ export function GuidesPage() {
                       <span className="guide-card__time">
                         <Clock size={14} aria-hidden="true" /> {guide.readTimeMinutes} min read
                       </span>
-                      <Button
-                        variant={isBookmarked ? 'primary' : 'outline'}
-                        size="sm"
-                        onClick={() => toggleSaved(guide._id)}
-                        aria-label={isBookmarked ? 'Remove bookmark' : 'Bookmark article'}
-                      >
-                        <Bookmark size={14} />
-                        <span>{isBookmarked ? 'Saved' : 'Save'}</span>
-                      </Button>
+                      <BookmarkButton
+                        itemType="article"
+                        itemId={guide._id}
+                        title={guide.title}
+                        subtitle={guide.author || 'Stageva Editorial Collective'}
+                        category={guide.category}
+                        routePath={detailPath}
+                        showToast={showToast}
+                      />
                     </div>
                   </div>
 

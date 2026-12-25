@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
+  Bookmark,
   Camera,
+  ExternalLink,
   Eye,
   EyeOff,
   KeyRound,
@@ -9,6 +11,7 @@ import {
   Save,
   Shield,
   ShieldCheck,
+  Trash2,
   User,
 } from 'lucide-react';
 import { Card } from '../components/common/Card';
@@ -17,6 +20,7 @@ import { Badge } from '../components/common/Badge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { useAuth } from '../context/AuthContext';
 import { profileService } from '../services/profileService';
+import { bookmarkService } from '../services/bookmarkService';
 import './ProfilePage.css';
 
 export function ProfilePage({ showToast }) {
@@ -44,12 +48,13 @@ export function ProfilePage({ showToast }) {
   const [showNew, setShowNew] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [bookmarkFilter, setBookmarkFilter] = useState('All');
 
   useEffect(() => {
     let active = true;
-    profileService
-      .getProfile()
-      .then((res) => {
+    Promise.all([profileService.getProfile(), bookmarkService.list()])
+      .then(([res, savedList]) => {
         if (!active) return;
         const data = res.data;
         updateUser(data);
@@ -59,6 +64,7 @@ export function ProfilePage({ showToast }) {
           email: data.email || '',
           bio: data.bio || '',
         });
+        setBookmarks(savedList || []);
       })
       .catch(() => {
         // Keep context state if offline
@@ -70,6 +76,16 @@ export function ProfilePage({ showToast }) {
       active = false;
     };
   }, [updateUser]);
+
+  async function handleRemoveBookmark(bookmarkId) {
+    try {
+      await bookmarkService.removeById(bookmarkId);
+      setBookmarks((prev) => prev.filter((item) => item._id !== bookmarkId));
+      if (showToast) showToast('Bookmark removed.', 'success');
+    } catch (err) {
+      if (showToast) showToast(err.message || 'Unable to remove bookmark.', 'error');
+    }
+  }
 
   async function handleSaveProfile(event) {
     event.preventDefault();
@@ -402,6 +418,91 @@ export function ProfilePage({ showToast }) {
           </Card>
         </div>
       </div>
+
+      <Card>
+        <div className="profile-section-card stack-md">
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+            <h2 style={{ fontSize: '1.45rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+              <Bookmark size={18} />
+              <span>Saved Bookmarks ({bookmarks.length})</span>
+            </h2>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {[
+                { key: 'All', label: 'All' },
+                { key: 'performance', label: 'Performances' },
+                { key: 'article', label: 'Articles' },
+                { key: 'video', label: 'Videos' },
+              ].map((tab) => (
+                <Button
+                  key={tab.key}
+                  size="sm"
+                  variant={bookmarkFilter === tab.key ? 'primary' : 'outline'}
+                  onClick={() => setBookmarkFilter(tab.key)}
+                >
+                  {tab.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {bookmarks.filter((b) => bookmarkFilter === 'All' || b.itemType === bookmarkFilter).length === 0 ? (
+            <p style={{ color: 'var(--text-muted)' }}>
+              No saved items in this category yet. Bookmark folk performances, articles, or videos to view them here.
+            </p>
+          ) : (
+            <div className="stack-sm">
+              {bookmarks
+                .filter((b) => bookmarkFilter === 'All' || b.itemType === bookmarkFilter)
+                .map((item) => (
+                  <div
+                    key={item._id}
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      padding: '12px 14px',
+                      borderRadius: 10,
+                      border: '1px solid var(--border-light)',
+                      background: 'var(--bg-page)',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                        <Badge variant="info">{item.itemType}</Badge>
+                        {item.category ? <Badge variant="outline">{item.category}</Badge> : null}
+                      </div>
+                      <strong>{item.title}</strong>
+                      {item.subtitle ? (
+                        <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                          {item.subtitle}
+                        </div>
+                      ) : null}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <Link to={item.routePath}>
+                        <Button variant="outline" size="sm">
+                          <ExternalLink size={14} />
+                          <span>Open</span>
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => handleRemoveBookmark(item._id)}
+                        aria-label={`Remove ${item.title}`}
+                      >
+                        <Trash2 size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      </Card>
     </div>
   );
 }
