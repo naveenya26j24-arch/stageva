@@ -136,6 +136,37 @@ test('Authentication handles registration, JWT login, protected /me, expired tok
       }),
     });
     assert.equal(newLoginRes.status, 200);
+    const newLoginBody = await newLoginRes.json();
+
+    const profileRes = await fetch(`${baseUrl}/api/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${newLoginBody.token}`,
+      },
+      body: JSON.stringify({
+        name: 'Stageva Updated Artist',
+        bio: 'Performs Parai Attam and Bihu percussion',
+      }),
+    });
+    assert.equal(profileRes.status, 200);
+    const profileBody = await profileRes.json();
+    assert.equal(profileBody.data.name, 'Stageva Updated Artist');
+
+    const formData = new FormData();
+    formData.append(
+      'avatar',
+      new Blob([Uint8Array.from([137, 80, 78, 71])], { type: 'image/png' }),
+      'avatar.png'
+    );
+    const avatarRes = await fetch(`${baseUrl}/api/profile/avatar`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+      body: formData,
+    });
+    assert.equal(avatarRes.status, 200);
+    const avatarBody = await avatarRes.json();
+    assert.ok(avatarBody.data.avatarUrl);
   } finally {
     await User.deleteMany({ email: 'stageva.auth@example.com' });
     await new Promise((resolve) => server.close(resolve));

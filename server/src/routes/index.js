@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import authRoutes from './authRoutes.js';
+import profileRoutes from './profileRoutes.js';
 import folkFormRoutes from './folkFormRoutes.js';
 import planRoutes from './planRoutes.js';
 import resourceRoutes from './resourceRoutes.js';
@@ -18,6 +19,7 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/profile', profileRoutes);
 router.use('/folk-forms', folkFormRoutes);
 router.use('/plans', planRoutes);
 router.use('/resources', resourceRoutes);
