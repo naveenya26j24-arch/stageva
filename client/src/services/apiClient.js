@@ -1,4 +1,5 @@
 import { AUTH_TOKEN_STORAGE_KEY } from '../utils/navigationState';
+import { handleOfflineRequest } from './offlineFallback';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
 
@@ -10,10 +11,35 @@ function getStoredAuthToken() {
   }
 }
 
+function isCapacitorNativeRuntime() {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.Capacitor?.isNativePlatform?.() || window.location?.protocol === 'capacitor:')
+  );
+}
+
+async function tryOfflineOrThrow(endpoint, options, fallbackError) {
+  const offlineResult = await handleOfflineRequest(endpoint, options);
+  if (offlineResult !== null) {
+    return offlineResult;
+  }
+  throw fallbackError;
+}
+
 async function request(endpoint, options = {}) {
-  const url = `${API_BASE}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const url = `${API_BASE}${normalizedEndpoint}`;
   const token = getStoredAuthToken();
   const isFormData = options.body instanceof FormData;
+
+  // In standalone Android APK without a configured remote VITE_API_URL,
+  // avoid hitting Capacitor's local WebView asset server (/api -> index.html) directly.
+  if (isCapacitorNativeRuntime() && !import.meta.env.VITE_API_URL) {
+    const offlineResult = await handleOfflineRequest(normalizedEndpoint, options);
+    if (offlineResult !== null) {
+      return offlineResult;
+    }
+  }
 
   const headers = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
@@ -21,12 +47,29 @@ async function request(endpoint, options = {}) {
     ...(options.headers || {}),
   };
 
-  const response = await fetch(url, {
-    ...options,
-    headers,
-  });
+  let response;
+  let payload = null;
 
-  const payload = await response.json().catch(() => null);
+  try {
+    response = await fetch(url, {
+      ...options,
+      headers,
+    });
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      payload = await response.json().catch(() => null);
+    }
+  } catch (networkErr) {
+    return tryOfflineOrThrow(normalizedEndpoint, options, networkErr);
+  }
+
+  // If the server returned non-JSON (e.g. WebView HTML fallback or 404/502 proxy error), use offline store
+  if (!payload && (!response.ok || response.status === 200)) {
+    const offlineResult = await handleOfflineRequest(normalizedEndpoint, options);
+    if (offlineResult !== null) {
+      return offlineResult;
+    }
+  }
 
   if (!response.ok) {
     if (response.status === 401 && token && typeof window !== 'undefined') {
