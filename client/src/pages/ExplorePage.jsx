@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Plus, Compass } from 'lucide-react';
 import { folkFormService } from '../services/folkFormService';
 import { useAsync } from '../hooks/useAsync';
@@ -74,10 +75,15 @@ export function ExplorePage({ showToast }) {
           </p>
         </div>
 
-        <Button onClick={() => setModalOpen(true)}>
-          <Plus size={17} />
-          <span>Add Folk Tradition</span>
-        </Button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Link to="/categories">
+            <Button variant="outline">Category Explorer</Button>
+          </Link>
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={17} />
+            <span>Add Folk Tradition</span>
+          </Button>
+        </div>
       </div>
 
       <SearchFilterBar

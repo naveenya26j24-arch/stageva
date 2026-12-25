@@ -8,6 +8,7 @@ import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { ExplorePage } from './pages/ExplorePage';
+import { CategoryExplorerPage } from './pages/CategoryExplorerPage';
 import { FolkDetailPage } from './pages/FolkDetailPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
@@ -52,6 +53,7 @@ function AppLayout({ showToast }) {
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/explore" element={<ExplorePage showToast={showToast} />} />
+          <Route path="/categories" element={<CategoryExplorerPage />} />
           <Route path="/explore/:identifier" element={<FolkDetailPage showToast={showToast} />} />
           <Route path="/planner" element={<PlannerPage showToast={showToast} />} />
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />

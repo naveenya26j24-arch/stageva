@@ -17,12 +17,42 @@ function parseStringList(value) {
   return [];
 }
 
+export const getFolkFormCategories = asyncHandler(async (_req, res) => {
+  const [byCategory, byRegion, byState] = await Promise.all([
+    FolkForm.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+    FolkForm.aggregate([
+      { $group: { _id: '$region', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+    FolkForm.aggregate([
+      { $match: { state: { $nin: ['', null] } } },
+      { $group: { _id: '$state', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+  ]);
+
+  res.json({
+    success: true,
+    data: {
+      categories: byCategory.map((c) => ({ name: c._id, count: c.count })),
+      regions: byRegion.map((r) => ({ name: r._id, count: r.count })),
+      states: byState.map((s) => ({ name: s._id, count: s.count })),
+    },
+  });
+});
+
 export const getFolkForms = asyncHandler(async (req, res) => {
-  const { search, region, category, difficulty, featured } = req.query;
+  const { search, region, state, category, difficulty, featured } = req.query;
   const query = {};
 
   if (region && region !== 'All') {
     query.region = region;
+  }
+  if (state && state !== 'All') {
+    query.state = state;
   }
   if (category && category !== 'All') {
     query.category = category;
@@ -38,6 +68,7 @@ export const getFolkForms = asyncHandler(async (req, res) => {
     query.$or = [
       { title: regex },
       { originPlace: regex },
+      { state: regex },
       { region: regex },
       { summary: regex },
       { instruments: regex },
