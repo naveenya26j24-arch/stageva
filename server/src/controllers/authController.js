@@ -97,6 +97,9 @@ export const loginUser = asyncHandler(async (req, res) => {
   if (!user) {
     throw createHttpError(401, 'Invalid email or password');
   }
+  if (!user.isActive) {
+    throw createHttpError(403, 'This account has been suspended. Contact an administrator.');
+  }
 
   const isMatch = await user.comparePassword(password);
   if (!isMatch) {

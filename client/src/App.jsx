@@ -17,6 +17,7 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SPLASH_SESSION_KEY } from './utils/navigationState';
 
@@ -66,6 +67,14 @@ function AppLayout({ showToast }) {
             element={
               <ProtectedRoute>
                 <ProfilePage showToast={showToast} />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requiredRole="admin">
+                <AdminDashboardPage showToast={showToast} />
               </ProtectedRoute>
             }
           />

@@ -167,6 +167,26 @@ test('Authentication handles registration, JWT login, protected /me, expired tok
     assert.equal(avatarRes.status, 200);
     const avatarBody = await avatarRes.json();
     assert.ok(avatarBody.data.avatarUrl);
+
+    // Regular user must be forbidden from admin routes
+    const userAdminRes = await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+    });
+    assert.equal(userAdminRes.status, 403);
+
+    // Promote user to admin and verify admin routes succeed
+    await User.findOneAndUpdate(
+      { email: 'stageva.auth@example.com' },
+      { role: 'admin' }
+    );
+    const adminOverviewRes = await fetch(`${baseUrl}/api/admin/overview`, {
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+    });
+    assert.equal(adminOverviewRes.status, 200);
+    const adminUsersRes = await fetch(`${baseUrl}/api/admin/users`, {
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+    });
+    assert.equal(adminUsersRes.status, 200);
   } finally {
     await User.deleteMany({ email: 'stageva.auth@example.com' });
     await new Promise((resolve) => server.close(resolve));

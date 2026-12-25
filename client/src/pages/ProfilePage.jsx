@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   Camera,
   Eye,
@@ -8,6 +8,7 @@ import {
   LogOut,
   Save,
   Shield,
+  ShieldCheck,
   User,
 } from 'lucide-react';
 import { Card } from '../components/common/Card';
@@ -175,10 +176,20 @@ export function ProfilePage({ showToast }) {
           </p>
         </div>
 
-        <Button variant="outline" onClick={handleSignOut}>
-          <LogOut size={16} />
-          <span>Sign Out</span>
-        </Button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          {user?.role === 'admin' ? (
+            <Link to="/admin">
+              <Button variant="secondary">
+                <ShieldCheck size={16} />
+                <span>Admin Console</span>
+              </Button>
+            </Link>
+          ) : null}
+          <Button variant="outline" onClick={handleSignOut}>
+            <LogOut size={16} />
+            <span>Sign Out</span>
+          </Button>
+        </div>
       </div>
 
       <Card accentColor="#b8432b">

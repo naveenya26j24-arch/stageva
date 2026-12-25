@@ -9,6 +9,7 @@ import {
   Menu,
   X,
   LogIn,
+  ShieldCheck,
 } from 'lucide-react';
 import FolkIcon from './FolkIcon';
 import ThemeToggle from './ThemeToggle';
@@ -25,7 +26,7 @@ const NAV_ITEMS = [
 
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, isAdmin, user } = useAuth();
 
   return (
     <>
@@ -60,6 +61,12 @@ export function Navbar() {
 
           <div className="navbar__actions">
             <ThemeToggle compact />
+            {isAdmin ? (
+              <Link to="/admin" className="navbar__auth-pill" title="Admin Console">
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span>Admin</span>
+              </Link>
+            ) : null}
             {!isAuthenticated ? (
               <Link to="/login" className="navbar__auth-pill">
                 <LogIn size={14} aria-hidden="true" />

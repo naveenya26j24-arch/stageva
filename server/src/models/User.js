@@ -29,6 +29,10 @@ const userSchema = new mongoose.Schema(
       enum: ['user', 'admin'],
       default: 'user',
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
     avatarUrl: {
       type: String,
       default: '',
@@ -85,6 +89,7 @@ userSchema.methods.toSafeJSON = function toSafeJSON() {
     name: this.name,
     email: this.email,
     role: this.role,
+    isActive: this.isActive,
     avatarUrl: this.avatarUrl,
     bio: this.bio,
     onboardingCompleted: this.onboardingCompleted,

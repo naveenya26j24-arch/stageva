@@ -32,6 +32,9 @@ export const protect = asyncHandler(async (req, _res, next) => {
   if (!user) {
     throw createHttpError(401, 'User account no longer exists.');
   }
+  if (!user.isActive) {
+    throw createHttpError(403, 'Your account has been suspended by an administrator.');
+  }
 
   req.user = user;
   req.auth = decoded;
@@ -47,7 +50,7 @@ export const optionalAuth = asyncHandler(async (req, _res, next) => {
   try {
     const decoded = jwt.verify(token, env.jwtSecret);
     const user = await User.findById(decoded.sub);
-    if (user) {
+    if (user && user.isActive) {
       req.user = user;
       req.auth = decoded;
     }
@@ -57,3 +60,19 @@ export const optionalAuth = asyncHandler(async (req, _res, next) => {
 
   return next();
 });
+
+export function requireRole(...allowedRoles) {
+  return (req, _res, next) => {
+    if (!req.user) {
+      next(createHttpError(401, 'Authentication required.'));
+      return;
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      next(createHttpError(403, 'Administrator access required for this operation.'));
+      return;
+    }
+    next();
+  };
+}
+
+export const requireAdmin = requireRole('admin');
