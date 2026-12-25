@@ -44,8 +44,56 @@ export const getFolkFormCategories = asyncHandler(async (_req, res) => {
   });
 });
 
+function escapeRegex(value = '') {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export const getFolkFormSuggestions = asyncHandler(async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  if (!q) {
+    return res.json({ success: true, data: [] });
+  }
+
+  const regex = new RegExp(escapeRegex(q), 'i');
+  const matches = await FolkForm.find({
+    $or: [
+      { title: regex },
+      { state: regex },
+      { region: regex },
+      { category: regex },
+      { originPlace: regex },
+    ],
+  })
+    .select('title slug state region category')
+    .limit(8)
+    .lean();
+
+  const suggestions = [];
+  const seen = new Set();
+
+  for (const m of matches) {
+    const label = m.title;
+    if (!seen.has(label)) {
+      seen.add(label);
+      suggestions.push({
+        label,
+        type: 'Performance',
+        slug: m.slug,
+        meta: `${m.state || m.originPlace} · ${m.category}`,
+      });
+    }
+  }
+
+  return res.json({
+    success: true,
+    data: suggestions,
+  });
+});
+
 export const getFolkForms = asyncHandler(async (req, res) => {
   const { search, region, state, category, difficulty, featured } = req.query;
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, parseInt(req.query.limit, 10) || 24));
   const query = {};
 
   if (region && region !== 'All') {
@@ -64,21 +112,47 @@ export const getFolkForms = asyncHandler(async (req, res) => {
     query.featured = true;
   }
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
+    const regex = new RegExp(escapeRegex(search.trim()), 'i');
     query.$or = [
       { title: regex },
       { originPlace: regex },
       { state: regex },
       { region: regex },
+      { category: regex },
       { summary: regex },
       { instruments: regex },
     ];
   }
 
-  const forms = await FolkForm.find(query).sort({ featured: -1, title: 1 });
+  const skip = (page - 1) * limit;
+
+  const [forms, total, regions, states, categories] = await Promise.all([
+    FolkForm.find(query)
+      .sort({ featured: -1, title: 1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    FolkForm.countDocuments(query),
+    FolkForm.distinct('region'),
+    FolkForm.distinct('state', { state: { $nin: ['', null] } }),
+    FolkForm.distinct('category'),
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+
   res.json({
     success: true,
     count: forms.length,
+    total,
+    page,
+    limit,
+    totalPages,
+    filters: {
+      regions: regions.sort(),
+      states: states.sort(),
+      categories: categories.sort(),
+      difficulties: ['Beginner', 'Intermediate', 'Advanced'],
+    },
     data: forms,
   });
 });

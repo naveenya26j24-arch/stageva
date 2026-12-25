@@ -40,10 +40,52 @@
   background: var(--bg-surface);
 }
 
+.filter-bar__suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.filter-bar__suggestion-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.filter-bar__suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.filter-bar__suggestion-item:hover {
+  background: var(--bg-subtle);
+}
+
+.filter-bar__suggestion-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 .filter-bar__selects {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  align-items: center;
 }
 
 .filter-bar__select {
@@ -53,4 +95,15 @@
   background: var(--bg-surface);
   color: var(--text-primary);
   cursor: pointer;
+}
+
+.pagination-bar {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-light);
 }

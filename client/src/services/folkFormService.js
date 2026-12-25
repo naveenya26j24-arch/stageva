@@ -22,6 +22,10 @@ export const folkFormService = {
     return apiClient.get(`/folk-forms${qs ? `?${qs}` : ''}`);
   },
   getCategories: () => apiClient.get('/folk-forms/categories').then((r) => r.data),
+  getSuggestions: (q) =>
+    apiClient
+      .get(`/folk-forms/suggestions?q=${encodeURIComponent(q)}`)
+      .then((r) => r.data),
   getByIdentifier: (identifier) =>
     apiClient.get(`/folk-forms/${encodeURIComponent(identifier)}`).then((r) => r.data),
   create: (payload) => apiClient.post('/folk-forms', payload).then((r) => r.data),

@@ -207,9 +207,18 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
   const { port } = server.address();
 
   try {
-    const res = await fetch(`http://127.0.0.1:${port}/api/folk-forms`);
+    const res = await fetch(`http://127.0.0.1:${port}/api/folk-forms?page=1&limit=20`);
     assert.equal(res.status, 200);
     const body = await res.json();
+    assert.ok(body.total >= 8);
+    assert.ok(body.totalPages >= 1);
+
+    const suggRes = await fetch(
+      `http://127.0.0.1:${port}/api/folk-forms/suggestions?q=Karagattam`
+    );
+    assert.equal(suggRes.status, 200);
+    const suggBody = await suggRes.json();
+    assert.ok(suggBody.data.some((s) => s.label === 'Karagattam'));
     const titles = new Set((body.data || []).map((f) => f.title));
     for (const required of [
       'Karagattam',
