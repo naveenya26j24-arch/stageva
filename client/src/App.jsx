@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { Toast } from './components/common/Toast';
 import { SplashScreen } from './components/common/SplashScreen';
 import { HomePage } from './pages/HomePage';
+import { OnboardingPage } from './pages/OnboardingPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { FolkDetailPage } from './pages/FolkDetailPage';
 import { PlannerPage } from './pages/PlannerPage';
@@ -13,18 +14,33 @@ import { GuidesPage } from './pages/GuidesPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SPLASH_SESSION_KEY } from './utils/navigationState';
 
-function AppRoutes({ showToast }) {
+const CHROME_HIDDEN_PATHS = new Set(['/splash', '/onboarding']);
+
+function AppLayout({ showToast }) {
+  const location = useLocation();
+  const hideChrome = CHROME_HIDDEN_PATHS.has(location.pathname);
+
   return (
-    <Routes>
-      <Route path="/splash" element={<SplashScreen standalone />} />
-      <Route path="/" element={<HomePage />} />
-      <Route path="/explore" element={<ExplorePage showToast={showToast} />} />
-      <Route path="/explore/:identifier" element={<FolkDetailPage showToast={showToast} />} />
-      <Route path="/planner" element={<PlannerPage showToast={showToast} />} />
-      <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
-      <Route path="/guides" element={<GuidesPage />} />
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <div className="app-shell">
+      {!hideChrome ? <Navbar /> : null}
+      <main className={hideChrome ? '' : 'app-main'}>
+        <Routes>
+          <Route
+            path="/splash"
+            element={<SplashScreen standalone onboardingEnabled authEnabled={false} />}
+          />
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/explore" element={<ExplorePage showToast={showToast} />} />
+          <Route path="/explore/:identifier" element={<FolkDetailPage showToast={showToast} />} />
+          <Route path="/planner" element={<PlannerPage showToast={showToast} />} />
+          <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
+          <Route path="/guides" element={<GuidesPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      {!hideChrome ? <Footer /> : null}
+    </div>
   );
 }
 
@@ -53,18 +69,12 @@ export default function App() {
       {showSplash ? (
         <SplashScreen
           onComplete={() => setShowSplash(false)}
-          onboardingEnabled={false}
+          onboardingEnabled
           authEnabled={false}
         />
       ) : null}
-      <div className="app-shell">
-        <Navbar />
-        <main className="app-main">
-          <AppRoutes showToast={showToast} />
-        </main>
-        <Footer />
-        <Toast toast={toast} onDismiss={() => setToast(null)} />
-      </div>
+      <AppLayout showToast={showToast} />
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
     </BrowserRouter>
   );
 }
