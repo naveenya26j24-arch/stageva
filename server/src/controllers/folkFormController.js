@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { FolkForm } from '../models/FolkForm.js';
+import { StageGuide } from '../models/StageGuide.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { createHttpError, slugify } from '../middleware/validateRequest.js';
 
@@ -57,14 +58,29 @@ export const getFolkFormByIdOrSlug = asyncHandler(async (req, res) => {
     ? { _id: identifier }
     : { slug: identifier.toLowerCase() };
 
-  const form = await FolkForm.findOne(filter);
+  const form = await FolkForm.findOne(filter).lean();
   if (!form) {
     throw createHttpError(404, 'Folk performance form not found');
   }
 
+  const [relatedResources, relatedForms] = await Promise.all([
+    StageGuide.find().sort({ category: 1 }).limit(3).lean(),
+    FolkForm.find({
+      _id: { $ne: form._id },
+      $or: [{ region: form.region }, { category: form.category }],
+    })
+      .select('title slug region state category accentColor')
+      .limit(3)
+      .lean(),
+  ]);
+
   res.json({
     success: true,
-    data: form,
+    data: {
+      ...form,
+      relatedResources,
+      relatedForms,
+    },
   });
 });
 

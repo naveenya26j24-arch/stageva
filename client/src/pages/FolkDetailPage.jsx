@@ -10,6 +10,9 @@ import {
   Sparkles,
   Users,
   LayoutGrid,
+  ExternalLink,
+  PlayCircle,
+  BookOpen,
 } from 'lucide-react';
 import { folkFormService } from '../services/folkFormService';
 import { planService } from '../services/planService';
@@ -17,6 +20,7 @@ import { useAsync } from '../hooks/useAsync';
 import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { CategoryIllustration } from '../components/common/FolkIllustrations';
 import { PlanFormModal } from '../components/planner/PlanFormModal';
 import './FolkDetailPage.css';
 
@@ -24,6 +28,7 @@ export function FolkDetailPage({ showToast }) {
   const { identifier } = useParams();
   const navigate = useNavigate();
   const [planModalOpen, setPlanModalOpen] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const {
     data: form,
@@ -72,18 +77,51 @@ export function FolkDetailPage({ showToast }) {
             <Badge tone="primary">{form.category}</Badge>
             <Badge tone="secondary">{form.difficulty}</Badge>
             <Badge tone="neutral">
-              <MapPin size={12} /> {form.originPlace} ({form.region})
+              <MapPin size={12} /> {form.originPlace}
+              {form.state ? ` • ${form.state}` : ''} ({form.region})
             </Badge>
           </div>
 
-          <Button onClick={() => setPlanModalOpen(true)}>
-            <CalendarPlus size={17} />
-            <span>Plan This Performance</span>
-          </Button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {form.videoUrl ? (
+              <a href={form.videoUrl} target="_blank" rel="noopener noreferrer">
+                <Button variant="outline">
+                  <PlayCircle size={17} />
+                  <span>Watch Reference Video</span>
+                </Button>
+              </a>
+            ) : null}
+            <Button onClick={() => setPlanModalOpen(true)}>
+              <CalendarPlus size={17} />
+              <span>Plan This Performance</span>
+            </Button>
+          </div>
         </div>
 
         <h1 className="folk-hero__title">{form.title}</h1>
         <p className="folk-hero__summary">{form.summary}</p>
+
+        {form.imageUrl && !imgFailed ? (
+          <div className="folk-hero__media">
+            <img
+              src={form.imageUrl}
+              alt={`${form.title} folk performance`}
+              onError={() => setImgFailed(true)}
+            />
+            <div className="folk-hero__caption">
+              <span>{form.imageAttribution || 'Verified Cultural Archive Image'}</span>
+              {form.imageSourceUrl ? (
+                <a href={form.imageSourceUrl} target="_blank" rel="noopener noreferrer">
+                  View Image Source <ExternalLink size={12} style={{ display: 'inline' }} />
+                </a>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div style={{ marginTop: 18 }}>
+            <CategoryIllustration category={form.category} accentColor={form.accentColor} />
+          </div>
+        )}
 
         <div className="folk-hero__facts">
           <div>
@@ -144,6 +182,47 @@ export function FolkDetailPage({ showToast }) {
             <p>Traditional regional performance attire.</p>
           )}
         </article>
+
+        {form.references?.length > 0 ? (
+          <article className="detail-card">
+            <h2>
+              <ExternalLink size={18} /> Cultural References
+            </h2>
+            <div className="detail-references">
+              {form.references.map((ref, idx) => (
+                <a
+                  key={idx}
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="detail-ref-link"
+                >
+                  <span>
+                    {ref.title}
+                    {ref.source ? ` (${ref.source})` : ''}
+                  </span>
+                  <ExternalLink size={15} />
+                </a>
+              ))}
+            </div>
+          </article>
+        ) : null}
+
+        {form.relatedResources?.length > 0 ? (
+          <article className="detail-card">
+            <h2>
+              <BookOpen size={18} /> Related Stagecraft Guides
+            </h2>
+            <div className="detail-references">
+              {form.relatedResources.map((guide) => (
+                <Link key={guide._id} to="/guides" className="detail-ref-link">
+                  <span>{guide.title}</span>
+                  <Badge tone="secondary">{guide.category}</Badge>
+                </Link>
+              ))}
+            </div>
+          </article>
+        ) : null}
       </div>
 
       {form.rehearsalTips?.length > 0 && (
