@@ -13,6 +13,7 @@ test('Express app initializes and responds on root & health routes', async () =>
   const app = createApp();
   const server = app.listen(0);
   const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
     const rootRes = await fetch(`http://127.0.0.1:${port}/`);
@@ -205,6 +206,7 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
   const app = createApp();
   const server = app.listen(0);
   const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
     const res = await fetch(`http://127.0.0.1:${port}/api/folk-forms?page=1&limit=20`);
@@ -253,6 +255,39 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
     assert.equal(scoreRes.status, 200);
     const scoreBody = await scoreRes.json();
     assert.equal(scoreBody.data.total, 1);
+
+    // Performance Planner CRUD associated with authenticated user
+    const planCreateRes = await fetch(`${baseUrl}/api/plans`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Temple Courtyard Karagattam',
+        description: 'Annual cultural night production',
+        performanceType: 'Folk Dance',
+        folkFormName: 'Karagattam',
+        venue: 'Thanjavur Heritage Hall',
+        eventDate: '2026-12-30',
+        eventTime: '18:30',
+        additionalNotes: 'Bring spare brass pots',
+      }),
+    });
+    assert.equal(planCreateRes.status, 201);
+    const createdPlan = await planCreateRes.json();
+    assert.equal(createdPlan.data.eventTime, '18:30');
+
+    const planPatchRes = await fetch(`${baseUrl}/api/plans/${createdPlan.data._id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'Stage-Ready', venue: 'Main Auditorium' }),
+    });
+    assert.equal(planPatchRes.status, 200);
+    const patchedPlan = await planPatchRes.json();
+    assert.equal(patchedPlan.data.status, 'Stage-Ready');
+
+    const planDelRes = await fetch(`${baseUrl}/api/plans/${createdPlan.data._id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(planDelRes.status, 200);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();

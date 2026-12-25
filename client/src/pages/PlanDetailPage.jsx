@@ -97,6 +97,7 @@ export function PlanDetailPage({ showToast }) {
           <div className="plan-header__badges">
             <Badge tone="primary">{plan.status}</Badge>
             <Badge tone="secondary">{plan.folkFormName}</Badge>
+            {plan.performanceType ? <Badge tone="neutral">{plan.performanceType}</Badge> : null}
             <Badge tone="accent">{plan.readinessPercent ?? 0}% Ready</Badge>
           </div>
 
@@ -118,6 +119,11 @@ export function PlanDetailPage({ showToast }) {
         </div>
 
         <h1 className="plan-header__title">{plan.title}</h1>
+        {plan.description ? (
+          <p style={{ marginTop: 8, color: 'var(--text-secondary)', fontSize: '0.98rem' }}>
+            {plan.description}
+          </p>
+        ) : null}
 
         <div className="plan-header__meta">
           <span>
@@ -129,11 +135,12 @@ export function PlanDetailPage({ showToast }) {
           {plan.eventDate && (
             <span>
               <Calendar size={15} /> Event Date: {plan.eventDate}
+              {plan.eventTime ? ` at ${plan.eventTime}` : ''}
             </span>
           )}
         </div>
 
-        {(plan.costumeNotes || plan.musicAndCueNotes) && (
+        {(plan.costumeNotes || plan.musicAndCueNotes || plan.additionalNotes) && (
           <div className="plan-notes-grid">
             {plan.costumeNotes && (
               <div className="plan-note-box">
@@ -145,6 +152,12 @@ export function PlanDetailPage({ showToast }) {
               <div className="plan-note-box">
                 <strong>Music &amp; Cue Notes</strong>
                 <p>{plan.musicAndCueNotes}</p>
+              </div>
+            )}
+            {plan.additionalNotes && (
+              <div className="plan-note-box">
+                <strong>Additional Details</strong>
+                <p>{plan.additionalNotes}</p>
               </div>
             )}
           </div>

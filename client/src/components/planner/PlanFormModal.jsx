@@ -10,6 +10,15 @@ const STAGE_TYPES = [
   'Classroom / Studio',
 ];
 
+const PERFORMANCE_TYPES = [
+  'Folk Dance',
+  'Folk Theatre',
+  'Percussion Ensemble',
+  'Ritual & Narrative',
+  'Cultural Showcase',
+  'Festival Competition',
+];
+
 const STATUSES = ['Draft', 'Rehearsing', 'Stage-Ready', 'Completed'];
 
 export function PlanFormModal({
@@ -22,15 +31,19 @@ export function PlanFormModal({
 }) {
   const [form, setForm] = useState({
     title: '',
+    description: '',
+    performanceType: 'Folk Dance',
     folkFormId: defaultFolkFormId || '',
     folkFormName: '',
     performerGroup: 'Learner Ensemble',
     eventDate: '',
+    eventTime: '',
     venue: 'Community Auditorium',
     stageType: 'Proscenium',
     status: 'Draft',
     costumeNotes: '',
     musicAndCueNotes: '',
+    additionalNotes: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -39,29 +52,37 @@ export function PlanFormModal({
     if (initialPlan) {
       setForm({
         title: initialPlan.title || '',
+        description: initialPlan.description || '',
+        performanceType: initialPlan.performanceType || 'Folk Dance',
         folkFormId: initialPlan.folkForm?._id || initialPlan.folkForm || '',
         folkFormName: initialPlan.folkFormName || '',
         performerGroup: initialPlan.performerGroup || '',
         eventDate: initialPlan.eventDate || '',
+        eventTime: initialPlan.eventTime || '',
         venue: initialPlan.venue || '',
         stageType: initialPlan.stageType || 'Proscenium',
         status: initialPlan.status || 'Draft',
         costumeNotes: initialPlan.costumeNotes || '',
         musicAndCueNotes: initialPlan.musicAndCueNotes || '',
+        additionalNotes: initialPlan.additionalNotes || '',
       });
     } else {
       const selected = folkForms.find((f) => f._id === defaultFolkFormId);
       setForm({
         title: selected ? `${selected.title} Stage Showcase` : '',
+        description: '',
+        performanceType: selected?.category || 'Folk Dance',
         folkFormId: defaultFolkFormId || (folkForms[0]?._id || ''),
         folkFormName: selected ? selected.title : folkForms[0]?.title || '',
         performerGroup: 'Learner Ensemble',
         eventDate: '',
+        eventTime: '18:00',
         venue: 'Community Auditorium',
         stageType: 'Proscenium',
         status: 'Draft',
         costumeNotes: '',
         musicAndCueNotes: '',
+        additionalNotes: '',
       });
     }
     setError('');
@@ -75,6 +96,7 @@ export function PlanFormModal({
         ...prev,
         folkFormId: value,
         folkFormName: chosen ? chosen.title : prev.folkFormName,
+        performanceType: chosen ? chosen.category : prev.performanceType,
       }));
       return;
     }
@@ -102,7 +124,7 @@ export function PlanFormModal({
       title={initialPlan ? 'Edit Performance Plan' : 'Create Performance Plan'}
       subtitle={
         initialPlan
-          ? 'Update venue, stage type, status, or cue notes.'
+          ? 'Update description, venue, date, time, or production notes.'
           : 'Auto-generates a tailored rehearsal checklist when linked to a folk form.'
       }
       size="lg"
@@ -121,8 +143,20 @@ export function PlanFormModal({
             name="title"
             value={form.title}
             onChange={handleChange}
-            placeholder="e.g. Cultural Night — Garba Ensemble"
+            placeholder="e.g. Cultural Night — Karagattam Ensemble"
             required
+          />
+        </label>
+
+        <label className="form-field form-field--full">
+          <span className="form-label">Description</span>
+          <textarea
+            className="form-textarea"
+            name="description"
+            rows={2}
+            value={form.description}
+            onChange={handleChange}
+            placeholder="Brief overview of the performance program, theme, and audience..."
           />
         </label>
 
@@ -145,6 +179,22 @@ export function PlanFormModal({
         )}
 
         <label className="form-field">
+          <span className="form-label">Performance Type</span>
+          <select
+            className="form-select"
+            name="performanceType"
+            value={form.performanceType}
+            onChange={handleChange}
+          >
+            {PERFORMANCE_TYPES.map((pt) => (
+              <option key={pt} value={pt}>
+                {pt}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="form-field">
           <span className="form-label">Performer Group</span>
           <input
             className="form-input"
@@ -156,7 +206,18 @@ export function PlanFormModal({
         </label>
 
         <label className="form-field">
-          <span className="form-label">Target Event Date</span>
+          <span className="form-label">Venue</span>
+          <input
+            className="form-input"
+            name="venue"
+            value={form.venue}
+            onChange={handleChange}
+            placeholder="Auditorium or Courtyard"
+          />
+        </label>
+
+        <label className="form-field">
+          <span className="form-label">Event Date</span>
           <input
             type="date"
             className="form-input"
@@ -167,13 +228,13 @@ export function PlanFormModal({
         </label>
 
         <label className="form-field">
-          <span className="form-label">Venue</span>
+          <span className="form-label">Event Time</span>
           <input
+            type="time"
             className="form-input"
-            name="venue"
-            value={form.venue}
+            name="eventTime"
+            value={form.eventTime}
             onChange={handleChange}
-            placeholder="Auditorium or Courtyard"
           />
         </label>
 
@@ -223,6 +284,18 @@ export function PlanFormModal({
             value={form.musicAndCueNotes}
             onChange={handleChange}
             placeholder="Opening beat cue, tempo shifts, stage wash colors..."
+          />
+        </label>
+
+        <label className="form-field form-field--full">
+          <span className="form-label">Additional Details</span>
+          <textarea
+            className="form-textarea"
+            name="additionalNotes"
+            rows={2}
+            value={form.additionalNotes}
+            onChange={handleChange}
+            placeholder="Green-room logistics, hospitality, or transport reminders..."
           />
         </label>
 

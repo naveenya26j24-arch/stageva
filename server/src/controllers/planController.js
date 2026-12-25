@@ -43,16 +43,48 @@ function buildStarterChecklist(folkForm) {
   ];
 }
 
+function assertPlanAccess(plan, user) {
+  if (!plan.owner) return;
+  if (!user) {
+    throw createHttpError(401, 'Sign in to access or modify this performance plan');
+  }
+  if (user.role !== 'admin' && plan.owner.toString() !== user._id.toString()) {
+    throw createHttpError(403, 'You do not have permission to modify this performance plan');
+  }
+}
+
 export const getPlans = asyncHandler(async (req, res) => {
-  const { status, search } = req.query;
+  const { status, search, mine } = req.query;
   const query = {};
+
+  if (req.user) {
+    if (mine === 'true') {
+      query.owner = req.user._id;
+    } else if (req.user.role !== 'admin') {
+      query.$or = [{ owner: req.user._id }, { owner: null }];
+    }
+  } else {
+    query.owner = null;
+  }
 
   if (status && status !== 'All') {
     query.status = status;
   }
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
-    query.$or = [{ title: regex }, { folkFormName: regex }, { venue: regex }];
+    const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const searchCond = [
+      { title: regex },
+      { folkFormName: regex },
+      { venue: regex },
+      { performanceType: regex },
+      { description: regex },
+    ];
+    if (query.$or) {
+      query.$and = [{ $or: query.$or }, { $or: searchCond }];
+      delete query.$or;
+    } else {
+      query.$or = searchCond;
+    }
   }
 
   const plans = await PerformancePlan.find(query)
@@ -74,6 +106,8 @@ export const getPlanById = asyncHandler(async (req, res) => {
     throw createHttpError(404, 'Performance plan not found');
   }
 
+  assertPlanAccess(plan, req.user);
+
   res.json({
     success: true,
     data: plan,
@@ -83,15 +117,19 @@ export const getPlanById = asyncHandler(async (req, res) => {
 export const createPlan = asyncHandler(async (req, res) => {
   const {
     title,
+    description,
+    performanceType,
     folkFormId,
     folkFormName,
     performerGroup,
     eventDate,
+    eventTime,
     venue,
     stageType,
     status,
     costumeNotes,
     musicAndCueNotes,
+    additionalNotes,
     checklist,
     rehearsals,
   } = req.body;
@@ -116,10 +154,14 @@ export const createPlan = asyncHandler(async (req, res) => {
 
   const plan = await PerformancePlan.create({
     title,
+    owner: req.user ? req.user._id : null,
+    description: description || '',
+    performanceType: performanceType || (linkedForm ? linkedForm.category : 'Folk Dance'),
     folkForm: linkedForm ? linkedForm._id : null,
     folkFormName: linkedForm ? linkedForm.title : folkFormName,
     performerGroup: performerGroup || 'Learner Ensemble',
     eventDate: eventDate || '',
+    eventTime: eventTime || '',
     venue: venue || 'Community Auditorium',
     stageType: stageType || 'Proscenium',
     status: status || 'Draft',
@@ -128,6 +170,7 @@ export const createPlan = asyncHandler(async (req, res) => {
       (linkedForm ? `Recommended attire: ${linkedForm.costumesAndProps.join(', ')}` : ''),
     musicAndCueNotes:
       musicAndCueNotes || (linkedForm ? `Rhythm reference: ${linkedForm.rhythmAndTempo}` : ''),
+    additionalNotes: additionalNotes || '',
     checklist: resolvedChecklist,
     rehearsals: Array.isArray(rehearsals) ? rehearsals : [],
   });
@@ -145,33 +188,39 @@ export const createPlan = asyncHandler(async (req, res) => {
 
 export const updatePlan = asyncHandler(async (req, res) => {
   requireValidObjectId(req.params.id, 'plan ID');
+  const existing = await PerformancePlan.findById(req.params.id);
+  if (!existing) {
+    throw createHttpError(404, 'Performance plan not found');
+  }
+  assertPlanAccess(existing, req.user);
+
   const allowedFields = [
     'title',
+    'description',
+    'performanceType',
     'folkFormName',
     'performerGroup',
     'eventDate',
+    'eventTime',
     'venue',
     'stageType',
     'status',
     'costumeNotes',
     'musicAndCueNotes',
+    'additionalNotes',
   ];
 
-  const updates = {};
   for (const field of allowedFields) {
     if (req.body[field] !== undefined) {
-      updates[field] = req.body[field];
+      existing[field] = req.body[field];
     }
   }
 
-  const updated = await PerformancePlan.findByIdAndUpdate(req.params.id, updates, {
-    new: true,
-    runValidators: true,
-  }).populate('folkForm', 'title slug region originPlace category accentColor');
-
-  if (!updated) {
-    throw createHttpError(404, 'Performance plan not found');
-  }
+  await existing.save();
+  const updated = await PerformancePlan.findById(existing._id).populate(
+    'folkForm',
+    'title slug region originPlace category accentColor'
+  );
 
   res.json({
     success: true,
@@ -181,11 +230,13 @@ export const updatePlan = asyncHandler(async (req, res) => {
 
 export const deletePlan = asyncHandler(async (req, res) => {
   requireValidObjectId(req.params.id, 'plan ID');
-  const deleted = await PerformancePlan.findByIdAndDelete(req.params.id);
-
-  if (!deleted) {
+  const existing = await PerformancePlan.findById(req.params.id);
+  if (!existing) {
     throw createHttpError(404, 'Performance plan not found');
   }
+  assertPlanAccess(existing, req.user);
+
+  await existing.deleteOne();
 
   res.json({
     success: true,

@@ -11,8 +11,11 @@ import {
   addRehearsalSession,
   deleteRehearsalSession,
 } from '../controllers/planController.js';
+import { optionalAuth } from '../middleware/authMiddleware.js';
 
 const router = Router();
+
+router.use(optionalAuth);
 
 router.get('/', getPlans);
 router.post('/', createPlan);

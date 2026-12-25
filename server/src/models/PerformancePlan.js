@@ -55,6 +55,22 @@ const performancePlanSchema = new mongoose.Schema(
       trim: true,
       maxlength: [120, 'Title cannot exceed 120 characters'],
     },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      index: true,
+    },
+    description: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    performanceType: {
+      type: String,
+      default: 'Folk Dance',
+      trim: true,
+    },
     folkForm: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'FolkForm',
@@ -75,9 +91,19 @@ const performancePlanSchema = new mongoose.Schema(
       default: '',
       trim: true,
     },
+    eventTime: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     venue: {
       type: String,
       default: 'Community Auditorium',
+      trim: true,
+    },
+    additionalNotes: {
+      type: String,
+      default: '',
       trim: true,
     },
     stageType: {

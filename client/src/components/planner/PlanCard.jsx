@@ -25,6 +25,11 @@ export function PlanCard({ plan, onDelete }) {
         </div>
 
         <h3 className="plan-card__title">{plan.title}</h3>
+        {plan.description ? (
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+            {plan.description}
+          </p>
+        ) : null}
 
         <div className="plan-card__meta">
           <span>
@@ -35,7 +40,8 @@ export function PlanCard({ plan, onDelete }) {
           </span>
           {plan.eventDate && (
             <span>
-              <Calendar size={14} aria-hidden="true" /> Target: {plan.eventDate}
+              <Calendar size={14} aria-hidden="true" /> {plan.eventDate}
+              {plan.eventTime ? ` at ${plan.eventTime}` : ''}
             </span>
           )}
         </div>
