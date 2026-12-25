@@ -7,6 +7,7 @@ import folkFormRoutes from './folkFormRoutes.js';
 import planRoutes from './planRoutes.js';
 import resourceRoutes from './resourceRoutes.js';
 import videoRoutes from './videoRoutes.js';
+import galleryRoutes from './galleryRoutes.js';
 
 const router = Router();
 
@@ -27,5 +28,6 @@ router.use('/folk-forms', folkFormRoutes);
 router.use('/plans', planRoutes);
 router.use('/resources', resourceRoutes);
 router.use('/videos', videoRoutes);
+router.use('/gallery', galleryRoutes);
 
 export default router;

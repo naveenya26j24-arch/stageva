@@ -2,6 +2,7 @@ import { FolkForm } from '../models/FolkForm.js';
 import { PerformancePlan } from '../models/PerformancePlan.js';
 import { StageGuide } from '../models/StageGuide.js';
 import { FolkVideo } from '../models/FolkVideo.js';
+import { GalleryImage } from '../models/GalleryImage.js';
 import { indianFolkLibrarySeed } from './indianFolkSeed.js';
 
 export const folkFormsSeed = [
@@ -515,6 +516,126 @@ export async function ensureSeedData({ force = false } = {}) {
       updateOne: {
         filter: { slug: video.slug },
         update: { $set: video },
+        upsert: true,
+      },
+    }))
+  );
+
+  const galleryImagesSeed = [
+    {
+      title: 'Karagattam Festival Dancer',
+      slug: 'karagattam-festival-dancer',
+      category: 'Folk Dance',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Karakattam.jpg/800px-Karakattam.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Karakattam.jpg',
+      caption: 'Performer balancing an ornate karagam pot during a Tamil Nadu festival showcase.',
+      folkFormSlug: 'karagattam',
+    },
+    {
+      title: 'Oyilattam Line Ensemble',
+      slug: 'oyilattam-line-ensemble',
+      category: 'Folk Dance',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Oyilattam.jpg/800px-Oyilattam.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Oyilattam.jpg',
+      caption: 'Synchronized dancers waving colored handkerchiefs in Oyilattam formation.',
+      folkFormSlug: 'oyilattam',
+    },
+    {
+      title: 'Therukoothu Crown & Stage Costume',
+      slug: 'therukoothu-crown-costume',
+      category: 'Folk Theatre',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Therukoothu.jpg/800px-Therukoothu.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Therukoothu.jpg',
+      caption: 'Traditional carved Kireedam headpiece and mineral makeup in Therukoothu theatre.',
+      folkFormSlug: 'therukoothu',
+    },
+    {
+      title: 'Parai Attam Drummers',
+      slug: 'parai-attam-drummers',
+      category: 'Percussion Ensemble',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Parai_attam.jpg/800px-Parai_attam.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Parai_attam.jpg',
+      caption: 'High-energy circular frame-drum performance by a Tamil Nadu Parai Attam troupe.',
+      folkFormSlug: 'parai-attam',
+    },
+    {
+      title: 'Mayilattam Peacock Regalia',
+      slug: 'mayilattam-peacock-regalia',
+      category: 'Costume & Craft',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Mayilattam.jpg/800px-Mayilattam.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Mayilattam.jpg',
+      caption: 'Feathered peacock costume and articulated beak headpiece used in temple festivals.',
+      folkFormSlug: 'mayilattam',
+    },
+    {
+      title: 'Poikkal Kuthirai Attam Rider',
+      slug: 'poikkal-kuthirai-rider',
+      category: 'Folk Theatre',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Poikkal_kuthirai_aattam.jpg/800px-Poikkal_kuthirai_aattam.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Poikkal_kuthirai_aattam.jpg',
+      caption: 'Dummy-horse frame and wooden stilt choreography from Thanjavur.',
+      folkFormSlug: 'poikkal-kuthirai-attam',
+    },
+    {
+      title: 'Theyyam Sacred Ritual Headgear',
+      slug: 'theyyam-ritual-headgear',
+      category: 'Ritual & Craft',
+      region: 'South India',
+      state: 'Kerala',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Theyyam_of_Kerala.jpg/800px-Theyyam_of_Kerala.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Theyyam_of_Kerala.jpg',
+      caption: 'North Malabar Theyyam artist adorned with traditional Mudi crown and mineral face paint.',
+      folkFormSlug: 'theyyam',
+    },
+    {
+      title: 'Kummi Community Circle Dance',
+      slug: 'kummi-community-circle',
+      category: 'Folk Dance',
+      region: 'South India',
+      state: 'Tamil Nadu',
+      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Kummi_dance.jpg/800px-Kummi_dance.jpg',
+      attribution: 'Wikimedia Commons contributors',
+      license: 'CC BY-SA',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Kummi_dance.jpg',
+      caption: 'Rhythmic clapping circle dance performed during South Indian harvest celebrations.',
+      folkFormSlug: 'kummi',
+    },
+  ];
+
+  // Ensure enum matches 'Ritual & Narrative'
+  galleryImagesSeed[6].category = 'Ritual & Narrative';
+
+  await GalleryImage.bulkWrite(
+    galleryImagesSeed.map((img) => ({
+      updateOne: {
+        filter: { slug: img.slug },
+        update: { $set: img },
         upsert: true,
       },
     }))
