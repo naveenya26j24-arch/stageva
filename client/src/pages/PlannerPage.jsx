@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { CalendarCheck2, Plus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CalendarCheck2, Plus, Calendar } from 'lucide-react';
 import { planService } from '../services/planService';
 import { folkFormService } from '../services/folkFormService';
 import { useAsync } from '../hooks/useAsync';
@@ -65,10 +65,18 @@ export function PlannerPage({ showToast }) {
           </p>
         </div>
 
-        <Button onClick={() => setModalOpen(true)}>
-          <Plus size={17} />
-          <span>New Performance Plan</span>
-        </Button>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Link to="/calendar">
+            <Button variant="outline">
+              <Calendar size={16} />
+              <span>Calendar</span>
+            </Button>
+          </Link>
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={17} />
+            <span>New Performance Plan</span>
+          </Button>
+        </div>
       </div>
 
       <SearchFilterBar

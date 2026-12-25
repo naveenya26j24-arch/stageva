@@ -10,6 +10,7 @@ import videoRoutes from './videoRoutes.js';
 import galleryRoutes from './galleryRoutes.js';
 import bookmarkRoutes from './bookmarkRoutes.js';
 import quizRoutes from './quizRoutes.js';
+import calendarRoutes from './calendarRoutes.js';
 
 const router = Router();
 
@@ -33,5 +34,6 @@ router.use('/videos', videoRoutes);
 router.use('/gallery', galleryRoutes);
 router.use('/bookmarks', bookmarkRoutes);
 router.use('/quiz', quizRoutes);
+router.use('/calendar', calendarRoutes);
 
 export default router;

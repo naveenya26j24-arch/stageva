@@ -319,6 +319,31 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
       method: 'DELETE',
     });
     assert.equal(planDelRes.status, 200);
+
+    // Calendar Events CRUD & aggregated plan events
+    const calCreate = await fetch(`${baseUrl}/api/calendar`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Stage Lighting Walkthrough',
+        eventType: 'Rehearsal',
+        date: '2026-12-29',
+        time: '17:30',
+        location: 'Main Hall',
+      }),
+    });
+    assert.equal(calCreate.status, 201);
+    const calCreatedBody = await calCreate.json();
+
+    const calList = await fetch(`${baseUrl}/api/calendar`);
+    assert.equal(calList.status, 200);
+    const calListBody = await calList.json();
+    assert.ok(calListBody.data.some((ev) => ev.title === 'Stage Lighting Walkthrough'));
+
+    const calDel = await fetch(`${baseUrl}/api/calendar/${calCreatedBody.data._id}`, {
+      method: 'DELETE',
+    });
+    assert.equal(calDel.status, 200);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();
