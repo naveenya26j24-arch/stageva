@@ -17,6 +17,7 @@ import { GuideDetailPage } from './pages/GuideDetailPage';
 import { VideoLibraryPage } from './pages/VideoLibraryPage';
 import { VideoDetailPage } from './pages/VideoDetailPage';
 import { ImageGalleryPage } from './pages/ImageGalleryPage';
+import { QuizPage } from './pages/QuizPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -66,6 +67,7 @@ function AppLayout({ showToast }) {
           <Route path="/videos" element={<VideoLibraryPage />} />
           <Route path="/videos/:identifier" element={<VideoDetailPage showToast={showToast} />} />
           <Route path="/gallery" element={<ImageGalleryPage />} />
+          <Route path="/quiz" element={<QuizPage showToast={showToast} />} />
           <Route path="/learning" element={<GuidesPage showToast={showToast} />} />
           <Route path="/login" element={<LoginPage showToast={showToast} />} />
           <Route path="/register" element={<RegisterPage showToast={showToast} />} />

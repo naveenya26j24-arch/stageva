@@ -235,6 +235,24 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
       assert.ok(item.imageUrl, `Expected imageUrl for ${required}`);
       assert.ok(item.imageAttribution, `Expected imageAttribution for ${required}`);
     }
+
+    const quizRes = await fetch(`http://127.0.0.1:${port}/api/quiz`);
+    assert.equal(quizRes.status, 200);
+    const quizBody = await quizRes.json();
+    assert.ok(quizBody.data.length >= 8);
+    const firstQ = quizBody.data[0];
+    assert.equal(firstQ.correctIndex, undefined);
+
+    const scoreRes = await fetch(`http://127.0.0.1:${port}/api/quiz/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        answers: [{ questionId: firstQ._id, selectedIndex: 0 }],
+      }),
+    });
+    assert.equal(scoreRes.status, 200);
+    const scoreBody = await scoreRes.json();
+    assert.equal(scoreBody.data.total, 1);
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();

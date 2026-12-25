@@ -3,6 +3,7 @@ import { PerformancePlan } from '../models/PerformancePlan.js';
 import { StageGuide } from '../models/StageGuide.js';
 import { FolkVideo } from '../models/FolkVideo.js';
 import { GalleryImage } from '../models/GalleryImage.js';
+import { QuizQuestion } from '../models/QuizQuestion.js';
 import { indianFolkLibrarySeed } from './indianFolkSeed.js';
 
 export const folkFormsSeed = [
@@ -636,6 +637,139 @@ export async function ensureSeedData({ force = false } = {}) {
       updateOne: {
         filter: { slug: img.slug },
         update: { $set: img },
+        upsert: true,
+      },
+    }))
+  );
+
+  const quizSeed = [
+    {
+      slug: 'quiz-karagattam-prop',
+      question: 'What primary object do performers balance on their heads during Karagattam?',
+      options: [
+        'A decorated brass or earthen pot (Karagam)',
+        'A wooden horse frame',
+        'A pair of bamboo sticks',
+        'A hand-held cloth curtain',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Karagattam takes its name from the Tamil word "karagam" (pot), balanced gracefully in praise of rain goddess Mariamman.',
+      category: 'Folk Dance',
+      difficulty: 'Beginner',
+    },
+    {
+      slug: 'quiz-theyyam-region',
+      question: 'Which region of Kerala is most renowned for the sacred ritual tradition of Theyyam?',
+      options: [
+        'North Malabar (Kannur and Kasaragod)',
+        'Alappuzha backwaters',
+        'Munnar high ranges',
+        'Thiruvananthapuram coast',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Theyyam flourishes across village shrines (kavus) in North Malabar, particularly in Kannur and Kasaragod districts.',
+      category: 'Ritual & Narrative',
+      difficulty: 'Beginner',
+    },
+    {
+      slug: 'quiz-oyilattam-meaning',
+      question: 'What does the Tamil folk dance name "Oyilattam" literally translate to?',
+      options: [
+        'Dance of grace',
+        'Dance of fire',
+        'Dance of shadows',
+        'Dance of harvest',
+      ],
+      correctIndex: 0,
+      explanation:
+        '"Oyil" means grace or beauty in Tamil, reflecting the poised line formations and colored handkerchief movements.',
+      category: 'Folk Dance',
+      difficulty: 'Beginner',
+    },
+    {
+      slug: 'quiz-parai-instrument',
+      question: 'Which instrument gives Parai Attam its name and rhythmic pulse?',
+      options: [
+        'A flat circular frame drum played with two sticks',
+        'A double-reed wind pipe',
+        'A single-stringed gourd drone',
+        'A pair of brass hand cymbals',
+      ],
+      correctIndex: 0,
+      explanation:
+        'The Parai is an ancient Tamil frame drum struck with two sticks (Sundu Kuchi and Adi Kuchi) while performers dance.',
+      category: 'Percussion Ensemble',
+      difficulty: 'Beginner',
+    },
+    {
+      slug: 'quiz-therukoothu-meaning',
+      question: 'How is Therukoothu traditionally staged in northern Tamil Nadu?',
+      options: [
+        'As an open-air street theatre with singing, crowns, and prose dialogue',
+        'Inside silent indoor puppet booths',
+        'On wooden stilts around a central earthen lamp',
+        'As a solo instrumental recital',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Therukoothu literally means "street play", staging epic episodes outdoors with Kireedam crowns and a handheld Thirai curtain.',
+      category: 'Folk Theatre',
+      difficulty: 'Intermediate',
+    },
+    {
+      slug: 'quiz-poikkal-kuthirai',
+      question: 'Which combination of props characterizes Poikkal Kuthirai Attam?',
+      options: [
+        'A dummy horse frame at the waist and wooden stilts (Kattai)',
+        'Peacock tail feathers and hand cymbals',
+        'An earthen lamp and Dandiya sticks',
+        'A Chenda drum and palm-leaf crown',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Performers strap an ornate hollow horse frame at the waist and step rhythmically on wooden stilts.',
+      category: 'Folk Theatre',
+      difficulty: 'Intermediate',
+    },
+    {
+      slug: 'quiz-kummi-rhythm',
+      question: 'In traditional Kummi folk dance, what primarily maintains the rhythmic beat?',
+      options: [
+        'Synchronized hand clapping by dancers in a circle',
+        'Heavy kettledrums (Dhamsa)',
+        'Amplified brass horns',
+        'Wooden stilt tapping',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Kummi is one of South India’s oldest communal dances where participants sing Kummi Pattu and keep tempo through hand claps.',
+      category: 'Folk Dance',
+      difficulty: 'Beginner',
+    },
+    {
+      slug: 'quiz-mayilattam-deity',
+      question: 'In Tamil Nadu temple traditions, Mayilattam celebrates the peacock as the mount of which deity?',
+      options: [
+        'Lord Murugan',
+        'Lord Indra',
+        'Goddess Saraswati',
+        'Lord Varuna',
+      ],
+      correctIndex: 0,
+      explanation:
+        'Mayilattam performers wear feathered peacock regalia and articulated beak headpieces at Murugan temple festivals.',
+      category: 'Folk Dance',
+      difficulty: 'Intermediate',
+    },
+  ];
+
+  await QuizQuestion.bulkWrite(
+    quizSeed.map((q) => ({
+      updateOne: {
+        filter: { slug: q.slug },
+        update: { $set: q },
         upsert: true,
       },
     }))
