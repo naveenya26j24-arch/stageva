@@ -99,6 +99,43 @@ test('Authentication handles registration, JWT login, protected /me, expired tok
 
     const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST' });
     assert.equal(logoutRes.status, 200);
+
+    const forgotRes = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'stageva.auth@example.com' }),
+    });
+    assert.equal(forgotRes.status, 200);
+    const forgotBody = await forgotRes.json();
+    assert.ok(forgotBody.resetToken);
+
+    const verifyTokenRes = await fetch(
+      `${baseUrl}/api/auth/reset-password/${forgotBody.resetToken}`
+    );
+    assert.equal(verifyTokenRes.status, 200);
+
+    const resetRes = await fetch(
+      `${baseUrl}/api/auth/reset-password/${forgotBody.resetToken}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: 'NewFolkPassword99!',
+          confirmPassword: 'NewFolkPassword99!',
+        }),
+      }
+    );
+    assert.equal(resetRes.status, 200);
+
+    const newLoginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'stageva.auth@example.com',
+        password: 'NewFolkPassword99!',
+      }),
+    });
+    assert.equal(newLoginRes.status, 200);
   } finally {
     await User.deleteMany({ email: 'stageva.auth@example.com' });
     await new Promise((resolve) => server.close(resolve));

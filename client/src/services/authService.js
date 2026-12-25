@@ -7,4 +7,9 @@ export const authService = {
   login: (payload) => apiClient.post('/auth/login', payload),
   logout: () => apiClient.post('/auth/logout', {}),
   getMe: () => apiClient.get('/auth/me'),
+  forgotPassword: (email) => apiClient.post('/auth/forgot-password', { email }),
+  verifyResetToken: (token) =>
+    apiClient.get(`/auth/reset-password/${encodeURIComponent(token)}`),
+  resetPassword: (token, payload) =>
+    apiClient.post(`/auth/reset-password/${encodeURIComponent(token)}`, payload),
 };

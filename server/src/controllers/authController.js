@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
@@ -127,5 +128,106 @@ export const logoutUser = asyncHandler(async (_req, res) => {
   res.json({
     success: true,
     message: 'Signed out cleanly. Session cleared.',
+  });
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw createHttpError(400, 'Please provide a valid email address');
+  }
+
+  const user = await User.findOne({ email });
+  if (!user) {
+    return res.json({
+      success: true,
+      message:
+        'If an account exists for that email, a secure password reset link has been generated.',
+    });
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+  user.resetPasswordToken = hashedToken;
+  user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
+  await user.save({ validateBeforeSave: false });
+
+  const resetPath = `/reset-password?token=${rawToken}`;
+
+  return res.json({
+    success: true,
+    message:
+      'Password reset link generated. Use the link within 15 minutes to set a new password.',
+    ...(env.nodeEnv !== 'production'
+      ? {
+          resetToken: rawToken,
+          resetPath,
+        }
+      : {}),
+  });
+});
+
+export const verifyResetToken = asyncHandler(async (req, res) => {
+  const rawToken = String(req.params.token || '').trim();
+  if (!rawToken) {
+    throw createHttpError(400, 'Reset token is required');
+  }
+
+  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const user = await User.findOne({
+    resetPasswordToken: hashedToken,
+    resetPasswordExpires: { $gt: new Date() },
+  }).select('email name');
+
+  if (!user) {
+    throw createHttpError(400, 'Password reset link is invalid or has expired');
+  }
+
+  return res.json({
+    success: true,
+    valid: true,
+    email: user.email,
+  });
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const rawToken = String(req.params.token || '').trim();
+  const password = String(req.body.password || '');
+  const confirmPassword = req.body.confirmPassword;
+
+  if (!rawToken) {
+    throw createHttpError(400, 'Reset token is required');
+  }
+
+  if (!isStrongPassword(password)) {
+    throw createHttpError(
+      400,
+      'New password must be at least 8 characters and include uppercase, lowercase, and a number'
+    );
+  }
+
+  if (confirmPassword !== undefined && password !== String(confirmPassword)) {
+    throw createHttpError(400, 'New password and confirmation do not match');
+  }
+
+  const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+  const user = await User.findOne({
+    resetPasswordToken: hashedToken,
+    resetPasswordExpires: { $gt: new Date() },
+  }).select('+password +resetPasswordToken +resetPasswordExpires');
+
+  if (!user) {
+    throw createHttpError(400, 'Password reset link is invalid or has expired');
+  }
+
+  user.password = password;
+  user.resetPasswordToken = null;
+  user.resetPasswordExpires = null;
+  await user.save();
+
+  return res.json({
+    success: true,
+    message: 'Password has been reset successfully. You can now sign in.',
   });
 });
