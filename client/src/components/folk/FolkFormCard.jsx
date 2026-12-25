@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, Users, ArrowRight } from 'lucide-react';
 import { Card } from '../common/Card';
 import { Badge } from '../common/Badge';
+import { CategoryIllustration } from '../common/FolkIllustrations';
 import './FolkFormCard.css';
 
 const DIFFICULTY_TONE = {
@@ -11,6 +13,8 @@ const DIFFICULTY_TONE = {
 };
 
 export function FolkFormCard({ form }) {
+  const [imgFailed, setImgFailed] = useState(false);
+
   return (
     <Card interactive accentColor={form.accentColor} className="folk-card">
       <div className="folk-card__banner" style={{ backgroundColor: form.accentColor }}>
@@ -18,11 +22,28 @@ export function FolkFormCard({ form }) {
         <Badge tone={DIFFICULTY_TONE[form.difficulty] || 'neutral'}>{form.difficulty}</Badge>
       </div>
 
+      {form.imageUrl && !imgFailed ? (
+        <div className="folk-card__media">
+          <img
+            src={form.imageUrl}
+            alt={`${form.title} — ${form.originPlace}`}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+          />
+          {form.imageAttribution ? (
+            <span className="folk-card__attribution">{form.imageAttribution}</span>
+          ) : null}
+        </div>
+      ) : (
+        <CategoryIllustration category={form.category} accentColor={form.accentColor} />
+      )}
+
       <div className="folk-card__body">
         <div className="folk-card__origin">
           <MapPin size={14} aria-hidden="true" />
           <span>
-            {form.originPlace} · {form.region}
+            {form.originPlace}
+            {form.state ? ` • ${form.state}` : ''} · {form.region}
           </span>
         </div>
 

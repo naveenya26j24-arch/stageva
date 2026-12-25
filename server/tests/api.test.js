@@ -6,6 +6,8 @@ import { createApp } from '../src/app.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 import { User } from '../src/models/User.js';
+import { FolkForm } from '../src/models/FolkForm.js';
+import { ensureSeedData } from '../src/seed/seedData.js';
 
 test('Express app initializes and responds on root & health routes', async () => {
   const app = createApp();
@@ -192,5 +194,40 @@ test('Authentication handles registration, JWT login, protected /me, expired tok
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();
     assert.equal(mongoose.connection.readyState, 0);
+  }
+});
+
+test('Folk library seeds all 8 required Indian folk traditions with attributed images', async () => {
+  const testUri = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/stageva_test';
+  await connectDB(testUri);
+  await ensureSeedData();
+
+  const app = createApp();
+  const server = app.listen(0);
+  const { port } = server.address();
+
+  try {
+    const res = await fetch(`http://127.0.0.1:${port}/api/folk-forms`);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    const titles = new Set((body.data || []).map((f) => f.title));
+    for (const required of [
+      'Karagattam',
+      'Oyilattam',
+      'Therukoothu',
+      'Parai Attam',
+      'Mayilattam',
+      'Kummi',
+      'Poikkal Kuthirai Attam',
+      'Theyyam',
+    ]) {
+      assert.ok(titles.has(required), `Expected folk form ${required} in library`);
+      const item = body.data.find((f) => f.title === required);
+      assert.ok(item.imageUrl, `Expected imageUrl for ${required}`);
+      assert.ok(item.imageAttribution, `Expected imageAttribution for ${required}`);
+    }
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await disconnectDB();
   }
 });

@@ -10,7 +10,15 @@ import { ContributeFolkModal } from '../components/folk/ContributeFolkModal';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { EmptyState } from '../components/common/EmptyState';
 
-const REGION_OPTIONS = ['All', 'South Asia', 'East Asia', 'Europe', 'Latin America', 'Africa'];
+const REGION_OPTIONS = [
+  'All',
+  'South India',
+  'North India',
+  'East India',
+  'West India',
+  'Northeast India',
+  'South Asia',
+];
 const CATEGORY_OPTIONS = [
   'All',
   'Folk Dance',

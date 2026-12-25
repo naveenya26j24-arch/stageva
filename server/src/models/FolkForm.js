@@ -20,6 +20,11 @@ const folkFormSchema = new mongoose.Schema(
       required: [true, 'Region is required'],
       trim: true,
     },
+    state: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     originPlace: {
       type: String,
       required: [true, 'Origin place is required'],
@@ -97,6 +102,36 @@ const folkFormSchema = new mongoose.Schema(
     featured: {
       type: Boolean,
       default: false,
+    },
+    imageUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    imageAttribution: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    imageSourceUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    videoUrl: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    references: {
+      type: [
+        {
+          title: { type: String, required: true },
+          url: { type: String, default: '' },
+          source: { type: String, default: '' },
+        },
+      ],
+      default: [],
     },
   },
   {

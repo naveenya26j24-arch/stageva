@@ -1,6 +1,7 @@
 import { FolkForm } from '../models/FolkForm.js';
 import { PerformancePlan } from '../models/PerformancePlan.js';
 import { StageGuide } from '../models/StageGuide.js';
+import { indianFolkLibrarySeed } from './indianFolkSeed.js';
 
 export const folkFormsSeed = [
   {
@@ -359,6 +360,19 @@ export async function ensureSeedData({ force = false } = {}) {
   let forms = await FolkForm.find({});
   if (force || existingForms === 0) {
     forms = await FolkForm.insertMany(folkFormsSeed);
+  }
+
+  if (indianFolkLibrarySeed.length > 0) {
+    await FolkForm.bulkWrite(
+      indianFolkLibrarySeed.map((item) => ({
+        updateOne: {
+          filter: { slug: item.slug },
+          update: { $set: item },
+          upsert: true,
+        },
+      }))
+    );
+    forms = await FolkForm.find({});
   }
 
   if (force || existingGuides === 0) {
