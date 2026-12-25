@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import { authService } from '../services/authService';
 import { AUTH_TOKEN_STORAGE_KEY, AUTH_USER_STORAGE_KEY } from '../utils/navigationState';
 
 const AuthContext = createContext({
@@ -6,8 +14,10 @@ const AuthContext = createContext({
   token: '',
   isAuthenticated: false,
   isAdmin: false,
+  checkingSession: false,
   setSession: () => {},
   clearSession: () => {},
+  logout: async () => {},
   updateUser: () => {},
 });
 
@@ -31,6 +41,7 @@ function readStoredToken() {
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(readStoredToken);
   const [user, setUser] = useState(readStoredUser);
+  const [checkingSession, setCheckingSession] = useState(Boolean(readStoredToken()));
 
   const setSession = useCallback((nextToken, nextUser) => {
     setToken(nextToken || '');
@@ -55,6 +66,16 @@ export function AuthProvider({ children }) {
     setSession('', null);
   }, [setSession]);
 
+  const logout = useCallback(async () => {
+    try {
+      await authService.logout();
+    } catch {
+      // Ignore network errors during logout
+    } finally {
+      clearSession();
+    }
+  }, [clearSession]);
+
   const updateUser = useCallback((nextUser) => {
     setUser(nextUser);
     try {
@@ -68,17 +89,55 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    if (!token) {
+      setCheckingSession(false);
+      return undefined;
+    }
+
+    authService
+      .getMe()
+      .then((res) => {
+        if (active && res?.data) {
+          updateUser(res.data);
+        }
+      })
+      .catch((err) => {
+        if (active && err.status === 401) {
+          clearSession();
+        }
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [token, clearSession, updateUser]);
+
+  useEffect(() => {
+    function handleUnauthorized() {
+      clearSession();
+    }
+    window.addEventListener('stageva:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('stageva:unauthorized', handleUnauthorized);
+  }, [clearSession]);
+
   const value = useMemo(
     () => ({
       user,
       token,
       isAuthenticated: Boolean(token && user),
       isAdmin: user?.role === 'admin',
+      checkingSession,
       setSession,
       clearSession,
+      logout,
       updateUser,
     }),
-    [user, token, setSession, clearSession, updateUser]
+    [user, token, checkingSession, setSession, clearSession, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

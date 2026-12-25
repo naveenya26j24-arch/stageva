@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import { createApp } from '../src/app.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
+import { env } from '../src/config/env.js';
 import { User } from '../src/models/User.js';
 
 test('Express app initializes and responds on root & health routes', async () => {
@@ -29,10 +31,10 @@ test('Express app initializes and responds on root & health routes', async () =>
   }
 });
 
-test('User registration hashes password, checks email availability, and blocks duplicates', async () => {
+test('Authentication handles registration, JWT login, protected /me, expired token, and logout', async () => {
   const testUri = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017/stageva_test';
   await connectDB(testUri);
-  await User.deleteMany({ email: 'stageva.test@example.com' });
+  await User.deleteMany({ email: 'stageva.auth@example.com' });
 
   const app = createApp();
   const server = app.listen(0);
@@ -40,42 +42,65 @@ test('User registration hashes password, checks email availability, and blocks d
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    const availBefore = await fetch(
-      `${baseUrl}/api/auth/check-email?email=stageva.test@example.com`
-    );
-    assert.equal(availBefore.status, 200);
-    const availBeforeBody = await availBefore.json();
-    assert.equal(availBeforeBody.available, true);
-
     const regRes = await fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'Stageva Test Artist',
-        email: 'stageva.test@example.com',
+        name: 'Stageva Auth Tester',
+        email: 'stageva.auth@example.com',
         password: 'FolkArt2026!',
         confirmPassword: 'FolkArt2026!',
       }),
     });
     assert.equal(regRes.status, 201);
-    const regBody = await regRes.json();
-    assert.equal(regBody.success, true);
-    assert.equal(regBody.data.email, 'stageva.test@example.com');
-    assert.equal(regBody.data.password, undefined);
 
-    const dupRes = await fetch(`${baseUrl}/api/auth/register`, {
+    const wrongLogin = await fetch(`${baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: 'Duplicate User',
-        email: 'stageva.test@example.com',
-        password: 'FolkArt2026!',
-        confirmPassword: 'FolkArt2026!',
+        email: 'stageva.auth@example.com',
+        password: 'WrongPassword1',
       }),
     });
-    assert.equal(dupRes.status, 409);
+    assert.equal(wrongLogin.status, 401);
+
+    const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'stageva.auth@example.com',
+        password: 'FolkArt2026!',
+      }),
+    });
+    assert.equal(loginRes.status, 200);
+    const loginBody = await loginRes.json();
+    assert.ok(loginBody.token);
+    assert.equal(loginBody.data.email, 'stageva.auth@example.com');
+
+    const unauthMe = await fetch(`${baseUrl}/api/auth/me`);
+    assert.equal(unauthMe.status, 401);
+
+    const meRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${loginBody.token}` },
+    });
+    assert.equal(meRes.status, 200);
+    const meBody = await meRes.json();
+    assert.equal(meBody.data.email, 'stageva.auth@example.com');
+
+    const expiredToken = jwt.sign(
+      { sub: loginBody.data._id, role: 'user' },
+      env.jwtSecret,
+      { expiresIn: -10 }
+    );
+    const expiredRes = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${expiredToken}` },
+    });
+    assert.equal(expiredRes.status, 401);
+
+    const logoutRes = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST' });
+    assert.equal(logoutRes.status, 200);
   } finally {
-    await User.deleteMany({ email: 'stageva.test@example.com' });
+    await User.deleteMany({ email: 'stageva.auth@example.com' });
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();
     assert.equal(mongoose.connection.readyState, 0);

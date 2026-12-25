@@ -12,9 +12,9 @@ import { FolkDetailPage } from './pages/FolkDetailPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
 import { GuidesPage } from './pages/GuidesPage';
+import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ProfilePage } from './pages/ProfilePage';
-import { AuthAccessPage } from './pages/AuthAccessPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SPLASH_SESSION_KEY } from './utils/navigationState';
 
@@ -54,13 +54,13 @@ function AppLayout({ showToast }) {
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
           <Route path="/guides" element={<GuidesPage />} />
           <Route path="/learning" element={<GuidesPage />} />
-          <Route path="/login" element={<AuthAccessPage />} />
+          <Route path="/login" element={<LoginPage showToast={showToast} />} />
           <Route path="/register" element={<RegisterPage showToast={showToast} />} />
           <Route
             path="/profile"
             element={
               <ProtectedRoute>
-                <ProfilePage />
+                <ProfilePage showToast={showToast} />
               </ProtectedRoute>
             }
           />

@@ -1,11 +1,21 @@
+import { useNavigate } from 'react-router-dom';
 import { User, LogOut } from 'lucide-react';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { useAuth } from '../context/AuthContext';
 
-export function ProfilePage() {
-  const { user, clearSession } = useAuth();
+export function ProfilePage({ showToast }) {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  async function handleSignOut() {
+    await logout();
+    if (showToast) {
+      showToast('Signed out cleanly.', 'success');
+    }
+    navigate('/login', { replace: true });
+  }
 
   return (
     <div className="container page-section stack-lg">
@@ -20,7 +30,7 @@ export function ProfilePage() {
           </p>
         </div>
 
-        <Button variant="outline" onClick={clearSession}>
+        <Button variant="outline" onClick={handleSignOut}>
           <LogOut size={16} />
           <span>Sign Out</span>
         </Button>

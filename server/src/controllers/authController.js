@@ -1,3 +1,5 @@
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { createHttpError } from '../middleware/validateRequest.js';
@@ -8,6 +10,18 @@ function isStrongPassword(password = '') {
     /[A-Z]/.test(password) &&
     /[a-z]/.test(password) &&
     /[0-9]/.test(password)
+  );
+}
+
+export function signAuthToken(user) {
+  return jwt.sign(
+    {
+      sub: user._id.toString(),
+      email: user.email,
+      role: user.role,
+    },
+    env.jwtSecret,
+    { expiresIn: env.jwtExpiresIn }
   );
 }
 
@@ -67,5 +81,51 @@ export const registerUser = asyncHandler(async (req, res) => {
     success: true,
     message: 'Account created successfully. Please sign in.',
     data: user.toSafeJSON(),
+  });
+});
+
+export const loginUser = asyncHandler(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const password = String(req.body.password || '');
+
+  if (!email || !password) {
+    throw createHttpError(400, 'Email and password are required');
+  }
+
+  const user = await User.findOne({ email }).select('+password');
+  if (!user) {
+    throw createHttpError(401, 'Invalid email or password');
+  }
+
+  const isMatch = await user.comparePassword(password);
+  if (!isMatch) {
+    throw createHttpError(401, 'Invalid email or password');
+  }
+
+  const token = signAuthToken(user);
+
+  res.json({
+    success: true,
+    message: `Welcome back, ${user.name}!`,
+    token,
+    expiresIn: env.jwtExpiresIn,
+    data: user.toSafeJSON(),
+  });
+});
+
+export const getCurrentUser = asyncHandler(async (req, res) => {
+  res.json({
+    success: true,
+    data: req.user.toSafeJSON(),
+    session: {
+      expiresAt: req.auth?.exp ? new Date(req.auth.exp * 1000).toISOString() : null,
+    },
+  });
+});
+
+export const logoutUser = asyncHandler(async (_req, res) => {
+  res.json({
+    success: true,
+    message: 'Signed out cleanly. Session cleared.',
   });
 });
