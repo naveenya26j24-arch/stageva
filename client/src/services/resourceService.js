@@ -1,20 +1,17 @@
 import { apiClient } from './apiClient';
 
 export const resourceService = {
-  async listGuides(filters = {}) {
-    const searchParams = new URLSearchParams();
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value && value !== 'All') {
-        searchParams.set(key, String(value));
-      }
-    });
-    const qs = searchParams.toString();
-    const res = await apiClient.get(`/resources/guides${qs ? `?${qs}` : ''}`);
-    return res.data;
-  },
-
-  async getStats() {
-    const res = await apiClient.get('/resources/stats');
-    return res.data;
+  getStats: () => apiClient.get('/resources/stats').then((r) => r.data),
+  getDashboard: () => apiClient.get('/resources/dashboard').then((r) => r.data),
+  getGuides: (params = {}) => {
+    const query = new URLSearchParams();
+    if (params.category && params.category !== 'All') {
+      query.set('category', params.category);
+    }
+    if (params.search && params.search.trim()) {
+      query.set('search', params.search.trim());
+    }
+    const qs = query.toString();
+    return apiClient.get(`/resources/guides${qs ? `?${qs}` : ''}`).then((r) => r.data);
   },
 };

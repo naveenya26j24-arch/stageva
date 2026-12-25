@@ -43,3 +43,56 @@ export const getPlatformStats = asyncHandler(async (_req, res) => {
     },
   });
 });
+
+export const getDashboardData = asyncHandler(async (_req, res) => {
+  const [
+    folkFormsCount,
+    plansCount,
+    guidesCount,
+    regions,
+    activePlansCount,
+    featuredForms,
+    recentForms,
+    categoryAgg,
+    upcomingPlans,
+    learningShortcuts,
+  ] = await Promise.all([
+    FolkForm.countDocuments(),
+    PerformancePlan.countDocuments(),
+    StageGuide.countDocuments(),
+    FolkForm.distinct('region'),
+    PerformancePlan.countDocuments({ status: { $in: ['Rehearsing', 'Stage-Ready'] } }),
+    FolkForm.find({ featured: true }).sort({ title: 1 }).limit(4).lean(),
+    FolkForm.find().sort({ createdAt: -1 }).limit(4).lean(),
+    FolkForm.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $sort: { count: -1, _id: 1 } },
+    ]),
+    PerformancePlan.find()
+      .populate('folkForm', 'title slug region accentColor')
+      .sort({ eventDate: 1, updatedAt: -1 })
+      .limit(4),
+    StageGuide.find().sort({ category: 1 }).limit(4).lean(),
+  ]);
+
+  res.json({
+    success: true,
+    data: {
+      stats: {
+        folkFormsCount,
+        plansCount,
+        guidesCount,
+        regionsCount: regions.length,
+        activePlansCount,
+      },
+      featuredForms,
+      recentForms,
+      popularCategories: categoryAgg.map((item) => ({
+        name: item._id,
+        count: item.count,
+      })),
+      upcomingPlans,
+      learningShortcuts,
+    },
+  });
+});
