@@ -12,6 +12,8 @@ import bookmarkRoutes from './bookmarkRoutes.js';
 import quizRoutes from './quizRoutes.js';
 import calendarRoutes from './calendarRoutes.js';
 import milestoneRoutes from './milestoneRoutes.js';
+import feedbackRoutes from './feedbackRoutes.js';
+import notificationRoutes from './notificationRoutes.js';
 
 const router = Router();
 
@@ -37,5 +39,7 @@ router.use('/bookmarks', bookmarkRoutes);
 router.use('/quiz', quizRoutes);
 router.use('/calendar', calendarRoutes);
 router.use('/milestones', milestoneRoutes);
+router.use('/feedback', feedbackRoutes);
+router.use('/notifications', notificationRoutes);
 
 export default router;

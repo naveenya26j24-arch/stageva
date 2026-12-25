@@ -23,6 +23,8 @@ test('Express app initializes and responds on root & health routes', async () =>
 
     const healthRes = await fetch(`http://127.0.0.1:${port}/api/health`);
     assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(healthRes.headers.get('x-frame-options'), 'DENY');
     const healthData = await healthRes.json();
     assert.equal(healthData.success, true);
     assert.equal(healthData.service, 'Stageva API');
@@ -190,6 +192,45 @@ test('Authentication handles registration, JWT login, protected /me, expired tok
       headers: { Authorization: `Bearer ${newLoginBody.token}` },
     });
     assert.equal(adminUsersRes.status, 200);
+
+    const adminAnalyticsRes = await fetch(`${baseUrl}/api/admin/analytics`, {
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+    });
+    assert.equal(adminAnalyticsRes.status, 200);
+
+    const fbSubmitRes = await fetch(`${baseUrl}/api/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Stageva Tester',
+        email: 'stageva.auth@example.com',
+        category: 'Cultural Suggestion',
+        rating: 5,
+        message: 'Great Karagattam and Theyyam documentation!',
+      }),
+    });
+    assert.equal(fbSubmitRes.status, 201);
+    const fbBody = await fbSubmitRes.json();
+
+    const fbListRes = await fetch(`${baseUrl}/api/feedback`, {
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+    });
+    assert.equal(fbListRes.status, 200);
+
+    const fbPatchRes = await fetch(`${baseUrl}/api/feedback/${fbBody.data._id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${newLoginBody.token}`,
+      },
+      body: JSON.stringify({ status: 'Resolved' }),
+    });
+    assert.equal(fbPatchRes.status, 200);
+
+    await fetch(`${baseUrl}/api/feedback/${fbBody.data._id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${newLoginBody.token}` },
+    });
   } finally {
     await User.deleteMany({ email: 'stageva.auth@example.com' });
     await new Promise((resolve) => server.close(resolve));
@@ -369,6 +410,11 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
       method: 'DELETE',
     });
     assert.equal(msDel.status, 200);
+
+    const remindersRes = await fetch(`${baseUrl}/api/notifications/reminders`);
+    assert.equal(remindersRes.status, 200);
+    const remindersBody = await remindersRes.json();
+    assert.ok(Array.isArray(remindersBody.data));
   } finally {
     await new Promise((resolve) => server.close(resolve));
     await disconnectDB();

@@ -17,6 +17,7 @@ export function Footer() {
           <Link to="/explore">Explore Folk Forms</Link>
           <Link to="/planner">Performance Planner</Link>
           <Link to="/guides">Stagecraft Guides</Link>
+          <Link to="/feedback">Send Feedback</Link>
         </div>
       </div>
     </footer>

@@ -26,6 +26,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { FeedbackPage } from './pages/FeedbackPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SPLASH_SESSION_KEY } from './utils/navigationState';
 
@@ -66,6 +67,7 @@ function AppLayout({ showToast }) {
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
           <Route path="/calendar" element={<CalendarPage showToast={showToast} />} />
           <Route path="/progress" element={<ProgressDashboardPage showToast={showToast} />} />
+          <Route path="/feedback" element={<FeedbackPage showToast={showToast} />} />
           <Route path="/guides" element={<GuidesPage showToast={showToast} />} />
           <Route path="/guides/:identifier" element={<GuideDetailPage />} />
           <Route path="/videos" element={<VideoLibraryPage />} />

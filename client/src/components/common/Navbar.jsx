@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import FolkIcon from './FolkIcon';
 import ThemeToggle from './ThemeToggle';
+import { NotificationCenter } from './NotificationCenter';
 import { useAuth } from '../../context/AuthContext';
 import './Navbar.css';
 
@@ -60,6 +61,7 @@ export function Navbar() {
           </nav>
 
           <div className="navbar__actions">
+            <NotificationCenter />
             <ThemeToggle compact />
             {isAdmin ? (
               <Link to="/admin" className="navbar__auth-pill" title="Admin Console">

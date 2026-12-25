@@ -4,6 +4,7 @@ import {
   deleteFolkFormByAdmin,
   deleteGuideByAdmin,
   deleteUserByAdmin,
+  getAdminAnalytics,
   getAdminOverview,
   listUsers,
   updateUserByAdmin,
@@ -15,6 +16,7 @@ const router = Router();
 router.use(protect, requireAdmin);
 
 router.get('/overview', getAdminOverview);
+router.get('/analytics', getAdminAnalytics);
 router.get('/users', listUsers);
 router.patch('/users/:id', updateUserByAdmin);
 router.delete('/users/:id', deleteUserByAdmin);

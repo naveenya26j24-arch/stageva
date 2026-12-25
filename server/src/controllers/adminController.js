@@ -2,19 +2,39 @@ import { User } from '../models/User.js';
 import { FolkForm } from '../models/FolkForm.js';
 import { PerformancePlan } from '../models/PerformancePlan.js';
 import { StageGuide } from '../models/StageGuide.js';
+import { FolkVideo } from '../models/FolkVideo.js';
+import { GalleryImage } from '../models/GalleryImage.js';
+import { QuizQuestion } from '../models/QuizQuestion.js';
+import { Feedback } from '../models/Feedback.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { createHttpError, requireValidObjectId } from '../middleware/validateRequest.js';
 
 export const getAdminOverview = asyncHandler(async (_req, res) => {
-  const [totalUsers, adminUsers, folkFormsCount, plansCount, guidesCount, recentUsers] =
-    await Promise.all([
-      User.countDocuments(),
-      User.countDocuments({ role: 'admin' }),
-      FolkForm.countDocuments(),
-      PerformancePlan.countDocuments(),
-      StageGuide.countDocuments(),
-      User.find().sort({ createdAt: -1 }).limit(8),
-    ]);
+  const [
+    totalUsers,
+    adminUsers,
+    folkFormsCount,
+    plansCount,
+    guidesCount,
+    videosCount,
+    galleryCount,
+    quizCount,
+    feedbackCount,
+    newFeedbackCount,
+    recentUsers,
+  ] = await Promise.all([
+    User.countDocuments(),
+    User.countDocuments({ role: 'admin' }),
+    FolkForm.countDocuments(),
+    PerformancePlan.countDocuments(),
+    StageGuide.countDocuments(),
+    FolkVideo.countDocuments(),
+    GalleryImage.countDocuments(),
+    QuizQuestion.countDocuments(),
+    Feedback.countDocuments(),
+    Feedback.countDocuments({ status: 'New' }),
+    User.find().sort({ createdAt: -1 }).limit(8),
+  ]);
 
   res.json({
     success: true,
@@ -26,8 +46,43 @@ export const getAdminOverview = asyncHandler(async (_req, res) => {
         folkFormsCount,
         plansCount,
         guidesCount,
+        videosCount,
+        galleryCount,
+        quizCount,
+        feedbackCount,
+        newFeedbackCount,
       },
       recentUsers: recentUsers.map((u) => u.toSafeJSON()),
+    },
+  });
+});
+
+export const getAdminAnalytics = asyncHandler(async (_req, res) => {
+  const [formsByCategory, formsByRegion, plansByStatus, feedbackByStatus] = await Promise.all([
+    FolkForm.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+    FolkForm.aggregate([
+      { $group: { _id: '$region', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+    PerformancePlan.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+    Feedback.aggregate([
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  res.json({
+    success: true,
+    data: {
+      formsByCategory: formsByCategory.map((item) => ({ name: item._id, count: item.count })),
+      formsByRegion: formsByRegion.map((item) => ({ name: item._id, count: item.count })),
+      plansByStatus: plansByStatus.map((item) => ({ name: item._id, count: item.count })),
+      feedbackByStatus: feedbackByStatus.map((item) => ({ name: item._id, count: item.count })),
     },
   });
 });

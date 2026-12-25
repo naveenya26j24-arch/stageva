@@ -2,6 +2,7 @@ import { apiClient } from './apiClient';
 
 export const adminService = {
   getOverview: () => apiClient.get('/admin/overview'),
+  getAnalytics: () => apiClient.get('/admin/analytics').then((r) => r.data),
   listUsers: (params = {}) => {
     const query = new URLSearchParams();
     if (params.search) query.set('search', params.search);
