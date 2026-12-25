@@ -4,6 +4,7 @@ import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
 import { Toast } from './components/common/Toast';
 import { SplashScreen } from './components/common/SplashScreen';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { ExplorePage } from './pages/ExplorePage';
@@ -11,10 +12,24 @@ import { FolkDetailPage } from './pages/FolkDetailPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { PlanDetailPage } from './pages/PlanDetailPage';
 import { GuidesPage } from './pages/GuidesPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { AuthAccessPage } from './pages/AuthAccessPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SPLASH_SESSION_KEY } from './utils/navigationState';
 
 const CHROME_HIDDEN_PATHS = new Set(['/splash', '/onboarding']);
+
+function NavigationStateSync() {
+  const location = useLocation();
+  useEffect(() => {
+    try {
+      sessionStorage.setItem('stageva_last_route', `${location.pathname}${location.search}`);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [location.pathname, location.search]);
+  return null;
+}
 
 function AppLayout({ showToast }) {
   const location = useLocation();
@@ -22,6 +37,7 @@ function AppLayout({ showToast }) {
 
   return (
     <div className="app-shell">
+      <NavigationStateSync />
       {!hideChrome ? <Navbar /> : null}
       <main className={hideChrome ? '' : 'app-main'}>
         <Routes>
@@ -36,6 +52,16 @@ function AppLayout({ showToast }) {
           <Route path="/planner" element={<PlannerPage showToast={showToast} />} />
           <Route path="/planner/:id" element={<PlanDetailPage showToast={showToast} />} />
           <Route path="/guides" element={<GuidesPage />} />
+          <Route path="/learning" element={<GuidesPage />} />
+          <Route path="/login" element={<AuthAccessPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
