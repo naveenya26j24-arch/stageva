@@ -1,7 +1,9 @@
+import mongoose from 'mongoose';
 import { StageGuide } from '../models/StageGuide.js';
 import { FolkForm } from '../models/FolkForm.js';
 import { PerformancePlan } from '../models/PerformancePlan.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { createHttpError } from '../middleware/validateRequest.js';
 
 export const getGuides = asyncHandler(async (req, res) => {
   const { category, search } = req.query;
@@ -11,8 +13,14 @@ export const getGuides = asyncHandler(async (req, res) => {
     query.category = category;
   }
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim(), 'i');
-    query.$or = [{ title: regex }, { summary: regex }, { content: regex }];
+    const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    query.$or = [
+      { title: regex },
+      { summary: regex },
+      { content: regex },
+      { author: regex },
+      { source: regex },
+    ];
   }
 
   const guides = await StageGuide.find(query).sort({ category: 1, title: 1 });
@@ -20,6 +28,33 @@ export const getGuides = asyncHandler(async (req, res) => {
     success: true,
     count: guides.length,
     data: guides,
+  });
+});
+
+export const getGuideByIdOrSlug = asyncHandler(async (req, res) => {
+  const { identifier } = req.params;
+  const filter = mongoose.Types.ObjectId.isValid(identifier)
+    ? { $or: [{ _id: identifier }, { slug: identifier.toLowerCase() }] }
+    : { slug: identifier.toLowerCase() };
+
+  const guide = await StageGuide.findOne(filter).lean();
+  if (!guide) {
+    throw createHttpError(404, 'Learning article not found');
+  }
+
+  const relatedGuides = await StageGuide.find({
+    _id: { $ne: guide._id },
+    category: guide.category,
+  })
+    .limit(3)
+    .lean();
+
+  res.json({
+    success: true,
+    data: {
+      ...guide,
+      relatedGuides,
+    },
   });
 });
 

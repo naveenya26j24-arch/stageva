@@ -379,6 +379,55 @@ export async function ensureSeedData({ force = false } = {}) {
     await StageGuide.insertMany(stageGuidesSeed);
   }
 
+  const culturalArticles = [
+    {
+      title: 'Tamil Folk Percussion: From Sangam Parai to Temple Thavil',
+      slug: 'tamil-folk-percussion-parai-thavil',
+      category: 'Cultural Heritage',
+      author: 'Dr. Kavitha Subramanian',
+      source: 'Sangeet Natak Akademi Cultural Notes',
+      sourceUrl: 'https://sangeetnatak.gov.in/',
+      readTimeMinutes: 6,
+      summary:
+        'Explore how frame drums like the Parai and barrel drums like the Thavil anchor community storytelling, temple processions, and high-energy folk choreography.',
+      keyTakeaways: [
+        'The Parai is referenced across classical Sangam Tamil poetry as an instrument of public proclamation and celebration.',
+        'Thavil and Nadaswaram form the auspicious Mangala Vadyam pair across South Indian temple and folk festivals.',
+        'Balancing acoustic projection with rhythmic articulation keeps ensembles crisp outdoors and in auditoriums.',
+      ],
+      content:
+        'Across Tamil Nadu, percussion is not merely accompaniment—it directs formation shifts, announces narrative entrances, and sustains communal stamina. In Parai Attam, drummers act simultaneously as musicians and dancers, weaving stick strokes with synchronized leaps. In Karagattam and Poikkal Kuthirai Attam, the Thavil responds dynamically to the dancer’s balance and tempo changes.',
+    },
+    {
+      title: 'Costume Engineering & Mask Craft in Therukoothu and Theyyam',
+      slug: 'costume-engineering-therukoothu-theyyam',
+      category: 'Costume & Props',
+      author: 'Raghavan Nair',
+      source: 'South Indian Heritage Crafts Journal',
+      sourceUrl: 'https://www.keralatourism.org/',
+      readTimeMinutes: 5,
+      summary:
+        'Discover the materials, balance mechanics, and natural pigments behind towering Theyyam Mudi crowns and sculpted Therukoothu wooden Kireedams.',
+      keyTakeaways: [
+        'Lightweight wood, bamboo frames, and cloth keep towering crowns wearable during multi-hour rituals.',
+        'Natural mineral pigments such as turmeric, rice paste, and charcoal create expressive high-contrast face art.',
+        'Pre-show strap checks and ventilated storage prevent warping between festival seasons.',
+      ],
+      content:
+        'Traditional Indian folk theatre elevates performers into Larger-than-Life mythic archetypes through intricate headgear and face painting. Therukoothu artisans carve lightweight Kireedam crowns and Bhujakeerthi shoulder ornaments decorated with colored mirrors, while Theyyam artists construct tall Mudi structures wrapped in red cloth and coconut fronds.',
+    },
+  ];
+
+  await StageGuide.bulkWrite(
+    culturalArticles.map((article) => ({
+      updateOne: {
+        filter: { slug: article.slug },
+        update: { $set: article },
+        upsert: true,
+      },
+    }))
+  );
+
   if (force || existingPlans === 0) {
     const garba = forms.find((f) => f.slug === 'garba');
     const bhangra = forms.find((f) => f.slug === 'bhangra');

@@ -7,6 +7,12 @@ const stageGuideSchema = new mongoose.Schema(
       required: [true, 'Guide title is required'],
       trim: true,
     },
+    slug: {
+      type: String,
+      default: '',
+      lowercase: true,
+      trim: true,
+    },
     category: {
       type: String,
       required: [true, 'Category is required'],
@@ -16,7 +22,23 @@ const stageGuideSchema = new mongoose.Schema(
         'Rhythm & Cueing',
         'Warm-up & Safety',
         'Glossary',
+        'Cultural Heritage',
       ],
+    },
+    author: {
+      type: String,
+      default: 'Stageva Editorial Collective',
+      trim: true,
+    },
+    source: {
+      type: String,
+      default: 'Stageva Folk Stagecraft Archive',
+      trim: true,
+    },
+    sourceUrl: {
+      type: String,
+      default: '',
+      trim: true,
     },
     readTimeMinutes: {
       type: Number,
@@ -43,5 +65,16 @@ const stageGuideSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+stageGuideSchema.pre('validate', function ensureSlug(next) {
+  if (!this.slug && this.title) {
+    this.slug = this.title
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+  next();
+});
 
 export const StageGuide = mongoose.model('StageGuide', stageGuideSchema);
