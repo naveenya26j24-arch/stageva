@@ -2,15 +2,15 @@ import mongoose from 'mongoose';
 
 const checklistItemSchema = new mongoose.Schema(
   {
-    label: {
+    title: {
       type: String,
-      required: [true, 'Checklist item label is required'],
+      required: [true, 'Checklist item title is required'],
       trim: true,
     },
     category: {
       type: String,
-      enum: ['Choreography', 'Costume & Props', 'Music & Cues', 'Stage & Logistics'],
-      default: 'Choreography',
+      enum: ['Choreography', 'Music & Audio', 'Costume & Props', 'Stage & Lighting', 'Logistics'],
+      default: 'Logistics',
     },
     completed: {
       type: Boolean,
@@ -24,19 +24,19 @@ const rehearsalSessionSchema = new mongoose.Schema(
   {
     sessionDate: {
       type: String,
-      required: [true, 'Rehearsal date is required'],
+      required: [true, 'Session date is required'],
       trim: true,
     },
-    focus: {
+    focusArea: {
       type: String,
-      required: [true, 'Rehearsal focus is required'],
+      required: [true, 'Focus area is required'],
       trim: true,
     },
     durationMinutes: {
       type: Number,
-      min: 15,
+      min: 10,
       max: 480,
-      default: 90,
+      default: 60,
     },
     notes: {
       type: String,
@@ -51,23 +51,23 @@ const performancePlanSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Plan title is required'],
+      required: [true, 'Performance plan title is required'],
       trim: true,
-      maxlength: 140,
+      maxlength: [120, 'Title cannot exceed 120 characters'],
     },
     folkForm: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'FolkForm',
       default: null,
     },
-    folkFormTitle: {
+    folkFormName: {
       type: String,
       required: [true, 'Folk form name is required'],
       trim: true,
     },
     performerGroup: {
       type: String,
-      default: 'Ensemble Group',
+      default: 'Learner Ensemble',
       trim: true,
     },
     eventDate: {
@@ -77,17 +77,17 @@ const performancePlanSchema = new mongoose.Schema(
     },
     venue: {
       type: String,
-      default: 'Community Cultural Stage',
+      default: 'Community Auditorium',
       trim: true,
     },
     stageType: {
       type: String,
       enum: [
         'Proscenium',
-        'Open Courtyard',
-        'Street / Processional',
-        'Black Box Studio',
-        'Amphitheatre',
+        'Open-Air Courtyard',
+        'Circular / Arena',
+        'Street Procession',
+        'Classroom / Studio',
       ],
       default: 'Proscenium',
     },
@@ -96,23 +96,23 @@ const performancePlanSchema = new mongoose.Schema(
       enum: ['Draft', 'Rehearsing', 'Stage-Ready', 'Completed'],
       default: 'Draft',
     },
-    checklist: {
-      type: [checklistItemSchema],
-      default: [],
-    },
-    rehearsalSessions: {
-      type: [rehearsalSessionSchema],
-      default: [],
-    },
     costumeNotes: {
       type: String,
       default: '',
       trim: true,
     },
-    lightingAndAudioCues: {
+    musicAndCueNotes: {
       type: String,
       default: '',
       trim: true,
+    },
+    checklist: {
+      type: [checklistItemSchema],
+      default: [],
+    },
+    rehearsals: {
+      type: [rehearsalSessionSchema],
+      default: [],
     },
   },
   {
@@ -122,12 +122,10 @@ const performancePlanSchema = new mongoose.Schema(
   }
 );
 
-performancePlanSchema.virtual('readinessPercentage').get(function computeReadiness() {
-  if (!this.checklist || this.checklist.length === 0) {
-    return 0;
-  }
-  const completedCount = this.checklist.filter((item) => item.completed).length;
-  return Math.round((completedCount / this.checklist.length) * 100);
+performancePlanSchema.virtual('readinessPercent').get(function getReadinessPercent() {
+  if (!this.checklist || this.checklist.length === 0) return 0;
+  const doneCount = this.checklist.filter((item) => item.completed).length;
+  return Math.round((doneCount / this.checklist.length) * 100);
 });
 
 export const PerformancePlan = mongoose.model('PerformancePlan', performancePlanSchema);

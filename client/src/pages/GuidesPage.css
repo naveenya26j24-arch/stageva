@@ -1,0 +1,76 @@
+.guides-list {
+  display: grid;
+  gap: 20px;
+}
+
+.guide-card__body {
+  padding: 24px;
+}
+
+.guide-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.guide-card__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.guide-card__title {
+  font-size: 1.65rem;
+  margin-bottom: 8px;
+}
+
+.guide-card__summary {
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.guide-card__content {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.guide-card__takeaways {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+}
+
+.guide-card__takeaways h3 {
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-primary);
+  margin-bottom: 10px;
+}
+
+.guide-card__takeaways ul {
+  display: grid;
+  gap: 8px;
+}
+
+.guide-card__takeaways li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.guide-card__takeaways svg {
+  color: var(--success);
+  flex-shrink: 0;
+  margin-top: 3px;
+}

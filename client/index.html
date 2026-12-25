@@ -1,32 +1,19 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stageva — Indian Folk Performance Explorer &amp; Planner</title>
     <meta
       name="description"
-      content="Explore traditional Indian folk performance forms, instruments, costumes, stage formations, and organize rehearsal checklists in a Material Design 3 workspace."
+      content="Stageva — Explore folk performance traditions, instruments, costumes, stage formations, and organize rehearsal plans in one unified workspace."
     />
-    <meta name="theme-color" content="#b84a2c" />
+    <title>Stageva — Folk Performance Explorer &amp; Planner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('stageva-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

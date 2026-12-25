@@ -1,44 +1,43 @@
 import { PerformancePlan } from '../models/PerformancePlan.js';
 import { FolkForm } from '../models/FolkForm.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { createHttpError, requireValidObjectId } from '../middleware/validateRequest.js';
 
 function buildStarterChecklist(folkForm) {
-  if (!folkForm) {
-    return [
-      { label: 'Confirm opening & closing ensemble positions', category: 'Choreography', completed: false },
-      { label: 'Verify traditional costume & prop inventory', category: 'Costume & Props', completed: false },
-      { label: 'Prepare rhythmic cue sheet for accompanists', category: 'Music & Cues', completed: false },
-      { label: 'Walk through stage entry/exit spacing', category: 'Stage & Logistics', completed: false },
-    ];
-  }
-
-  const instrumentsList = folkForm.instruments?.slice(0, 2).join(', ') || 'accompaniment instruments';
-  const costumeItem = folkForm.costumesAndProps?.[0] || 'traditional attire & props';
+  const formLabel = folkForm ? folkForm.title : 'Folk Performance';
+  const instrumentsText =
+    folkForm && folkForm.instruments.length > 0
+      ? `Confirm availability and tuning for ${folkForm.instruments.slice(0, 3).join(', ')}`
+      : 'Confirm folk instruments and backing audio track';
+  const costumeText =
+    folkForm && folkForm.costumesAndProps.length > 0
+      ? `Prepare ${folkForm.costumesAndProps.slice(0, 2).join(' & ')} for all performers`
+      : 'Finalize traditional costume pieces and handheld props';
 
   return [
     {
-      label: `Master foundational posture & footwork for ${folkForm.title}`,
+      title: `Break down core ${formLabel} footwork and posture sequences`,
       category: 'Choreography',
       completed: false,
     },
     {
-      label: `Block stage formation: ${folkForm.stageFormation}`,
-      category: 'Stage & Logistics',
+      title: instrumentsText,
+      category: 'Music & Audio',
       completed: false,
     },
     {
-      label: `Source and inspect ${costumeItem}`,
+      title: costumeText,
       category: 'Costume & Props',
       completed: false,
     },
     {
-      label: `Coordinate tempo & cues with ${instrumentsList}`,
-      category: 'Music & Cues',
+      title: 'Map entry, center formation, and exit cues on stage grid',
+      category: 'Stage & Lighting',
       completed: false,
     },
     {
-      label: 'Run full dress rehearsal with timed transitions',
-      category: 'Stage & Logistics',
+      title: 'Run full dress rehearsal with timed audio and lighting transitions',
+      category: 'Logistics',
       completed: false,
     },
   ];
@@ -52,13 +51,8 @@ export const getPlans = asyncHandler(async (req, res) => {
     query.status = status;
   }
   if (search && search.trim()) {
-    const regex = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    query.$or = [
-      { title: regex },
-      { folkFormTitle: regex },
-      { venue: regex },
-      { performerGroup: regex },
-    ];
+    const regex = new RegExp(search.trim(), 'i');
+    query.$or = [{ title: regex }, { folkFormName: regex }, { venue: regex }];
   }
 
   const plans = await PerformancePlan.find(query)
@@ -67,200 +61,256 @@ export const getPlans = asyncHandler(async (req, res) => {
 
   res.json({
     success: true,
-    total: plans.length,
+    count: plans.length,
     data: plans,
   });
 });
 
 export const getPlanById = asyncHandler(async (req, res) => {
-  const plan = await PerformancePlan.findById(req.params.id).populate(
-    'folkForm',
-    'title slug region originPlace category instruments costumesAndProps stageFormation rhythmAndTempo accentColor'
-  );
+  requireValidObjectId(req.params.id, 'plan ID');
+  const plan = await PerformancePlan.findById(req.params.id).populate('folkForm');
 
   if (!plan) {
-    return res.status(404).json({
-      success: false,
-      message: 'Performance plan not found',
-    });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
-  return res.json({
+  res.json({
     success: true,
     data: plan,
   });
 });
 
 export const createPlan = asyncHandler(async (req, res) => {
-  const payload = { ...req.body };
-  let linkedForm = null;
+  const {
+    title,
+    folkFormId,
+    folkFormName,
+    performerGroup,
+    eventDate,
+    venue,
+    stageType,
+    status,
+    costumeNotes,
+    musicAndCueNotes,
+    checklist,
+    rehearsals,
+  } = req.body;
 
-  if (payload.folkForm) {
-    linkedForm = await FolkForm.findById(payload.folkForm).lean();
-    if (linkedForm && !payload.folkFormTitle) {
-      payload.folkFormTitle = linkedForm.title;
+  if (!title || (!folkFormId && !folkFormName)) {
+    throw createHttpError(400, 'Plan title and folk form selection are required');
+  }
+
+  let linkedForm = null;
+  if (folkFormId) {
+    requireValidObjectId(folkFormId, 'folkFormId');
+    linkedForm = await FolkForm.findById(folkFormId);
+    if (!linkedForm) {
+      throw createHttpError(404, 'Referenced folk form not found');
     }
   }
 
-  if (!Array.isArray(payload.checklist) || payload.checklist.length === 0) {
-    payload.checklist = buildStarterChecklist(linkedForm);
-  }
+  const resolvedChecklist =
+    Array.isArray(checklist) && checklist.length > 0
+      ? checklist
+      : buildStarterChecklist(linkedForm);
 
-  const created = await PerformancePlan.create(payload);
-  const populated = await PerformancePlan.findById(created._id).populate(
+  const plan = await PerformancePlan.create({
+    title,
+    folkForm: linkedForm ? linkedForm._id : null,
+    folkFormName: linkedForm ? linkedForm.title : folkFormName,
+    performerGroup: performerGroup || 'Learner Ensemble',
+    eventDate: eventDate || '',
+    venue: venue || 'Community Auditorium',
+    stageType: stageType || 'Proscenium',
+    status: status || 'Draft',
+    costumeNotes:
+      costumeNotes ||
+      (linkedForm ? `Recommended attire: ${linkedForm.costumesAndProps.join(', ')}` : ''),
+    musicAndCueNotes:
+      musicAndCueNotes || (linkedForm ? `Rhythm reference: ${linkedForm.rhythmAndTempo}` : ''),
+    checklist: resolvedChecklist,
+    rehearsals: Array.isArray(rehearsals) ? rehearsals : [],
+  });
+
+  const populated = await PerformancePlan.findById(plan._id).populate(
     'folkForm',
     'title slug region originPlace category accentColor'
   );
 
   res.status(201).json({
     success: true,
-    message: 'Performance plan created',
     data: populated,
   });
 });
 
 export const updatePlan = asyncHandler(async (req, res) => {
-  const updated = await PerformancePlan.findByIdAndUpdate(req.params.id, req.body, {
+  requireValidObjectId(req.params.id, 'plan ID');
+  const allowedFields = [
+    'title',
+    'folkFormName',
+    'performerGroup',
+    'eventDate',
+    'venue',
+    'stageType',
+    'status',
+    'costumeNotes',
+    'musicAndCueNotes',
+  ];
+
+  const updates = {};
+  for (const field of allowedFields) {
+    if (req.body[field] !== undefined) {
+      updates[field] = req.body[field];
+    }
+  }
+
+  const updated = await PerformancePlan.findByIdAndUpdate(req.params.id, updates, {
     new: true,
     runValidators: true,
   }).populate('folkForm', 'title slug region originPlace category accentColor');
 
   if (!updated) {
-    return res.status(404).json({
-      success: false,
-      message: 'Performance plan not found',
-    });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
-  return res.json({
+  res.json({
     success: true,
-    message: 'Performance plan updated',
     data: updated,
   });
 });
 
 export const deletePlan = asyncHandler(async (req, res) => {
+  requireValidObjectId(req.params.id, 'plan ID');
   const deleted = await PerformancePlan.findByIdAndDelete(req.params.id);
 
   if (!deleted) {
-    return res.status(404).json({
-      success: false,
-      message: 'Performance plan not found',
-    });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
-  return res.json({
+  res.json({
     success: true,
     message: 'Performance plan deleted',
   });
 });
 
 export const addChecklistItem = asyncHandler(async (req, res) => {
-  const { label, category } = req.body;
-  const plan = await PerformancePlan.findById(req.params.id);
+  requireValidObjectId(req.params.id, 'plan ID');
+  const { title, category } = req.body;
+  if (!title || !title.trim()) {
+    throw createHttpError(400, 'Checklist item title is required');
+  }
 
+  const plan = await PerformancePlan.findById(req.params.id);
   if (!plan) {
-    return res.status(404).json({ success: false, message: 'Performance plan not found' });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
   plan.checklist.push({
-    label,
-    category: category || 'Choreography',
+    title: title.trim(),
+    category: category || 'Logistics',
     completed: false,
   });
   await plan.save();
 
-  return res.status(201).json({
+  res.status(201).json({
     success: true,
-    message: 'Checklist item added',
     data: plan,
   });
 });
 
 export const toggleChecklistItem = asyncHandler(async (req, res) => {
+  requireValidObjectId(req.params.id, 'plan ID');
+  requireValidObjectId(req.params.itemId, 'checklist item ID');
+
   const plan = await PerformancePlan.findById(req.params.id);
   if (!plan) {
-    return res.status(404).json({ success: false, message: 'Performance plan not found' });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
   const item = plan.checklist.id(req.params.itemId);
   if (!item) {
-    return res.status(404).json({ success: false, message: 'Checklist item not found' });
+    throw createHttpError(404, 'Checklist item not found');
   }
 
-  if (typeof req.body.completed === 'boolean') {
-    item.completed = req.body.completed;
-  } else {
-    item.completed = !item.completed;
-  }
-
-  if (req.body.label) {
-    item.label = req.body.label;
-  }
-
+  item.completed =
+    req.body.completed !== undefined ? Boolean(req.body.completed) : !item.completed;
   await plan.save();
 
-  return res.json({
+  res.json({
     success: true,
-    message: 'Checklist updated',
     data: plan,
   });
 });
 
-export const removeChecklistItem = asyncHandler(async (req, res) => {
+export const deleteChecklistItem = asyncHandler(async (req, res) => {
+  requireValidObjectId(req.params.id, 'plan ID');
+  requireValidObjectId(req.params.itemId, 'checklist item ID');
+
   const plan = await PerformancePlan.findById(req.params.id);
   if (!plan) {
-    return res.status(404).json({ success: false, message: 'Performance plan not found' });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
   const item = plan.checklist.id(req.params.itemId);
   if (!item) {
-    return res.status(404).json({ success: false, message: 'Checklist item not found' });
+    throw createHttpError(404, 'Checklist item not found');
   }
 
   item.deleteOne();
   await plan.save();
 
-  return res.json({
+  res.json({
     success: true,
-    message: 'Checklist item removed',
     data: plan,
   });
 });
 
 export const addRehearsalSession = asyncHandler(async (req, res) => {
-  const plan = await PerformancePlan.findById(req.params.id);
-  if (!plan) {
-    return res.status(404).json({ success: false, message: 'Performance plan not found' });
+  requireValidObjectId(req.params.id, 'plan ID');
+  const { sessionDate, focusArea, durationMinutes, notes } = req.body;
+
+  if (!sessionDate || !focusArea) {
+    throw createHttpError(400, 'Session date and focus area are required');
   }
 
-  plan.rehearsalSessions.push(req.body);
+  const plan = await PerformancePlan.findById(req.params.id);
+  if (!plan) {
+    throw createHttpError(404, 'Performance plan not found');
+  }
+
+  plan.rehearsals.push({
+    sessionDate,
+    focusArea,
+    durationMinutes: Number(durationMinutes) || 60,
+    notes: notes || '',
+  });
   await plan.save();
 
-  return res.status(201).json({
+  res.status(201).json({
     success: true,
-    message: 'Rehearsal session scheduled',
     data: plan,
   });
 });
 
-export const removeRehearsalSession = asyncHandler(async (req, res) => {
+export const deleteRehearsalSession = asyncHandler(async (req, res) => {
+  requireValidObjectId(req.params.id, 'plan ID');
+  requireValidObjectId(req.params.sessionId, 'rehearsal session ID');
+
   const plan = await PerformancePlan.findById(req.params.id);
   if (!plan) {
-    return res.status(404).json({ success: false, message: 'Performance plan not found' });
+    throw createHttpError(404, 'Performance plan not found');
   }
 
-  const session = plan.rehearsalSessions.id(req.params.sessionId);
+  const session = plan.rehearsals.id(req.params.sessionId);
   if (!session) {
-    return res.status(404).json({ success: false, message: 'Rehearsal session not found' });
+    throw createHttpError(404, 'Rehearsal session not found');
   }
 
   session.deleteOne();
   await plan.save();
 
-  return res.json({
+  res.json({
     success: true,
-    message: 'Rehearsal session removed',
     data: plan,
   });
 });

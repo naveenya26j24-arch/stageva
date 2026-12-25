@@ -1,4 +1,5 @@
-export default function Badge({ children, variant = 'default', className = '' }) {
-  const variantClass = variant !== 'default' ? `badge-${variant}` : '';
-  return <span className={`badge ${variantClass} ${className}`.trim()}>{children}</span>;
+import './Badge.css';
+
+export function Badge({ children, tone = 'neutral', className = '' }) {
+  return <span className={`badge badge--${tone} ${className}`.trim()}>{children}</span>;
 }

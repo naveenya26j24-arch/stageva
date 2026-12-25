@@ -6,7 +6,7 @@ const folkFormSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Folk form title is required'],
       trim: true,
-      maxlength: 120,
+      maxlength: [100, 'Title cannot exceed 100 characters'],
     },
     slug: {
       type: String,
@@ -27,34 +27,33 @@ const folkFormSchema = new mongoose.Schema(
     },
     category: {
       type: String,
+      required: [true, 'Category is required'],
       enum: [
-        'Dance',
-        'Music & Storytelling',
-        'Theatre & Mask',
+        'Folk Dance',
+        'Folk Music',
+        'Folk Theatre',
+        'Ritual & Narrative',
         'Percussion Ensemble',
-        'Ritual & Processional',
       ],
-      default: 'Dance',
     },
     difficulty: {
       type: String,
       enum: ['Beginner', 'Intermediate', 'Advanced'],
-      default: 'Intermediate',
+      default: 'Beginner',
     },
     summary: {
       type: String,
       required: [true, 'Summary is required'],
       trim: true,
-      maxlength: 320,
     },
     originHistory: {
       type: String,
-      required: [true, 'Origin and history details are required'],
+      required: [true, 'Origin history is required'],
       trim: true,
     },
     culturalSignificance: {
       type: String,
-      default: '',
+      required: [true, 'Cultural significance is required'],
       trim: true,
     },
     instruments: {
@@ -67,12 +66,12 @@ const folkFormSchema = new mongoose.Schema(
     },
     rhythmAndTempo: {
       type: String,
-      default: 'Traditional rhythmic cycle taught with live percussion cues.',
+      default: '',
       trim: true,
     },
     stageFormation: {
       type: String,
-      default: 'Semi-circular or processional ensemble arrangement.',
+      default: '',
       trim: true,
     },
     rehearsalTips: {
@@ -85,14 +84,14 @@ const folkFormSchema = new mongoose.Schema(
       max: 52,
       default: 4,
     },
-    ensembleSize: {
+    idealGroupSize: {
       type: String,
-      default: '4–12 performers',
+      default: '4-12 performers',
       trim: true,
     },
     accentColor: {
       type: String,
-      default: '#b84a2c',
+      default: '#B84A2E',
       trim: true,
     },
     featured: {
@@ -105,22 +104,6 @@ const folkFormSchema = new mongoose.Schema(
   }
 );
 
-folkFormSchema.index({ title: 'text', summary: 'text', originPlace: 'text', region: 'text' });
-
-export function toSlug(text = '') {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-}
-
-folkFormSchema.pre('validate', function ensureSlug(next) {
-  if (!this.slug && this.title) {
-    this.slug = toSlug(this.title);
-  }
-  next();
-});
+folkFormSchema.index({ title: 'text', originPlace: 'text', summary: 'text', instruments: 'text' });
 
 export const FolkForm = mongoose.model('FolkForm', folkFormSchema);

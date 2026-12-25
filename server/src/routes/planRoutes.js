@@ -7,21 +7,24 @@ import {
   deletePlan,
   addChecklistItem,
   toggleChecklistItem,
-  removeChecklistItem,
+  deleteChecklistItem,
   addRehearsalSession,
-  removeRehearsalSession,
+  deleteRehearsalSession,
 } from '../controllers/planController.js';
 
 const router = Router();
 
-router.route('/').get(getPlans).post(createPlan);
-router.route('/:id').get(getPlanById).put(updatePlan).delete(deletePlan);
+router.get('/', getPlans);
+router.post('/', createPlan);
+router.get('/:id', getPlanById);
+router.patch('/:id', updatePlan);
+router.delete('/:id', deletePlan);
 
 router.post('/:id/checklist', addChecklistItem);
 router.patch('/:id/checklist/:itemId', toggleChecklistItem);
-router.delete('/:id/checklist/:itemId', removeChecklistItem);
+router.delete('/:id/checklist/:itemId', deleteChecklistItem);
 
 router.post('/:id/rehearsals', addRehearsalSession);
-router.delete('/:id/rehearsals/:sessionId', removeRehearsalSession);
+router.delete('/:id/rehearsals/:sessionId', deleteRehearsalSession);
 
 export default router;

@@ -1,135 +1,113 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { stagevaApi } from '../api/client';
-import LoadingSpinner from '../components/common/LoadingSpinner';
-import EmptyState from '../components/common/EmptyState';
-import Button from '../components/common/Button';
-import FolkIcon from '../components/common/FolkIcon';
-import PlanCard from '../components/planner/PlanCard';
-import CreatePlanModal from '../components/planner/CreatePlanModal';
+import { CalendarCheck2, Plus } from 'lucide-react';
+import { planService } from '../services/planService';
+import { folkFormService } from '../services/folkFormService';
+import { useAsync } from '../hooks/useAsync';
+import { useDebounce } from '../hooks/useDebounce';
+import { Button } from '../components/common/Button';
+import { SearchFilterBar } from '../components/common/SearchFilterBar';
+import { PlanCard } from '../components/planner/PlanCard';
+import { PlanFormModal } from '../components/planner/PlanFormModal';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { EmptyState } from '../components/common/EmptyState';
 
-const statusTabs = ['All', 'Draft', 'Rehearsing', 'Stage-Ready', 'Completed'];
+const STATUS_OPTIONS = ['All', 'Draft', 'Rehearsing', 'Stage-Ready', 'Completed'];
 
-export default function PlannerPage() {
+export function PlannerPage({ showToast }) {
   const navigate = useNavigate();
-  const [plans, setPlans] = useState([]);
-  const [folkForms, setFolkForms] = useState([]);
-  const [statusFilter, setStatusFilter] = useState('All');
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [createOpen, setCreateOpen] = useState(false);
+  const [status, setStatus] = useState('All');
+  const [modalOpen, setModalOpen] = useState(false);
 
-  const loadPlannerData = useCallback(async () => {
-    setLoading(true);
-    setError('');
+  const debouncedSearch = useDebounce(search, 250);
+
+  const {
+    data: plans,
+    loading,
+    error,
+    refetch,
+  } = useAsync(
+    () => planService.list({ search: debouncedSearch, status }),
+    [debouncedSearch, status]
+  );
+
+  const { data: folkForms } = useAsync(() => folkFormService.list(), []);
+
+  const handleCreate = async (payload) => {
+    const created = await planService.create(payload);
+    showToast(`Created plan "${created.title}".`);
+    navigate(`/planner/${created._id}`);
+  };
+
+  const handleDelete = async (plan) => {
+    if (!window.confirm(`Delete performance plan "${plan.title}"?`)) return;
     try {
-      const [plansRes, formsRes] = await Promise.all([
-        stagevaApi.getPlans({ status: statusFilter, search }),
-        stagevaApi.getFolkForms(),
-      ]);
-      setPlans(plansRes.data || []);
-      setFolkForms(formsRes.data || []);
+      await planService.remove(plan._id);
+      showToast(`Deleted "${plan.title}".`);
+      await refetch();
     } catch (err) {
-      setError(err.message || 'Unable to load performance plans.');
-    } finally {
-      setLoading(false);
+      showToast(err.message || 'Could not delete plan', 'error');
     }
-  }, [statusFilter, search]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      loadPlannerData();
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [loadPlannerData]);
-
-  async function handleCreatePlan(payload) {
-    const res = await stagevaApi.createPlan(payload);
-    setCreateOpen(false);
-    navigate(`/planner/${res.data._id}`);
-  }
-
-  async function handleDeletePlan(plan) {
-    if (!window.confirm(`Delete "${plan.title}"?`)) return;
-    await stagevaApi.deletePlan(plan._id);
-    setPlans((prev) => prev.filter((item) => item._id !== plan._id));
-  }
+  };
 
   return (
-    <div className="container stack-lg anim-enter">
-      <div className="section-header" style={{ marginBottom: 0 }}>
+    <div className="container page-section">
+      <div className="page-header">
         <div>
-          <span className="section-kicker">
-            <FolkIcon name="stage" size={14} />
-            Ensemble Workspace
+          <span className="page-eyebrow">
+            <CalendarCheck2 size={14} /> Rehearsal &amp; Stage Organizer
           </span>
-          <h1 className="section-title">Performance Planner</h1>
-          <p className="section-subtitle">
-            Organize upcoming folk showcases with auto-generated checklists, rehearsal logs,
-            costume notes, and stage cues.
+          <h1 className="page-title">Performance Planner</h1>
+          <p className="page-subtitle">
+            Turn any folk tradition into an actionable rehearsal schedule, costume checklist, and
+            stage cue sheet.
           </p>
         </div>
 
-        <Button variant="filled" onClick={() => setCreateOpen(true)}>
+        <Button onClick={() => setModalOpen(true)}>
           <Plus size={17} />
           <span>New Performance Plan</span>
         </Button>
       </div>
 
-      <div className="surface-warm row-wrap" style={{ justifyContent: 'space-between' }}>
-        <div className="row-wrap" role="tablist" aria-label="Filter plans by status">
-          {statusTabs.map((tab) => (
-            <Button
-              key={tab}
-              size="sm"
-              variant={statusFilter === tab ? 'tonal' : 'outlined'}
-              onClick={() => setStatusFilter(tab)}
-            >
-              {tab}
-            </Button>
-          ))}
-        </div>
+      <SearchFilterBar
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search plans by title, folk form, or venue..."
+        filters={[
+          { label: 'Statuses', value: status, onChange: setStatus, options: STATUS_OPTIONS },
+        ]}
+      />
 
-        <input
-          className="input"
-          style={{ maxWidth: '280px' }}
-          type="search"
-          placeholder="Search plans, venue, troupe..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      {error ? <div className="alert-error">{error}</div> : null}
+      {error && <div className="error-banner">{error}</div>}
 
       {loading ? (
-        <LoadingSpinner label="Loading performance plans..." />
-      ) : plans.length === 0 ? (
+        <LoadingSpinner label="Loading your performance plans..." />
+      ) : !plans || plans.length === 0 ? (
         <EmptyState
-          title="No performance plans match this view"
-          description="Create a new performance plan linked to any folk tradition to auto-generate your preparation checklist."
+          icon={CalendarCheck2}
+          title="No performance plans yet"
+          description="Create a plan to auto-generate a folk rehearsal checklist and schedule your team's stage readiness."
           action={
-            <Button variant="filled" onClick={() => setCreateOpen(true)}>
-              <Plus size={16} />
-              <span>Create First Plan</span>
+            <Button onClick={() => setModalOpen(true)}>
+              <Plus size={16} /> Create First Plan
             </Button>
           }
         />
       ) : (
-        <div className="grid-3 anim-stagger">
+        <div className="grid-cards">
           {plans.map((plan) => (
-            <PlanCard key={plan._id} plan={plan} onDelete={handleDeletePlan} />
+            <PlanCard key={plan._id} plan={plan} onDelete={handleDelete} />
           ))}
         </div>
       )}
 
-      <CreatePlanModal
-        isOpen={createOpen}
-        onClose={() => setCreateOpen(false)}
-        onSubmit={handleCreatePlan}
-        folkForms={folkForms}
+      <PlanFormModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleCreate}
+        folkForms={folkForms || []}
       />
     </div>
   );

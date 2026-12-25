@@ -1,14 +1,16 @@
-import { EmptyStateIllustration } from './FolkIllustrations';
+import './EmptyState.css';
 
-export default function EmptyState({ title, description, action }) {
+export function EmptyState({ icon: Icon, title, description, action }) {
   return (
-    <div className="empty-state anim-enter">
-      <EmptyStateIllustration />
-      <h3>{title}</h3>
-      <p className="muted-text" style={{ maxWidth: '48ch', margin: '0.4rem auto 1.15rem' }}>
-        {description}
-      </p>
-      {action || null}
+    <div className="empty-state">
+      {Icon && (
+        <div className="empty-state__icon" aria-hidden="true">
+          <Icon size={28} />
+        </div>
+      )}
+      <h3 className="empty-state__title">{title}</h3>
+      <p className="empty-state__description">{description}</p>
+      {action && <div className="empty-state__action">{action}</div>}
     </div>
   );
 }

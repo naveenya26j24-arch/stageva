@@ -1,118 +1,105 @@
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
-import Badge from '../common/Badge';
-import Button from '../common/Button';
-import Card from '../common/Card';
+import { Check, Plus, Trash2 } from 'lucide-react';
+import { Button } from '../common/Button';
+import { Badge } from '../common/Badge';
+import './ChecklistSection.css';
 
-const categories = ['Choreography', 'Costume & Props', 'Music & Cues', 'Stage & Logistics'];
+const CATEGORIES = [
+  'Choreography',
+  'Music & Audio',
+  'Costume & Props',
+  'Stage & Lighting',
+  'Logistics',
+];
 
-export default function ChecklistSection({
-  checklist = [],
-  readiness = 0,
-  onAddItem,
-  onToggleItem,
-  onRemoveItem,
-}) {
-  const [label, setLabel] = useState('');
-  const [category, setCategory] = useState('Choreography');
+export function ChecklistSection({ checklist = [], onToggle, onAdd, onRemove }) {
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('Logistics');
   const [adding, setAdding] = useState(false);
 
-  async function handleAdd(event) {
-    event.preventDefault();
-    if (!label.trim()) return;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim()) return;
     setAdding(true);
     try {
-      await onAddItem({ label: label.trim(), category });
-      setLabel('');
+      await onAdd({ title: title.trim(), category });
+      setTitle('');
     } finally {
       setAdding(false);
     }
-  }
+  };
 
   return (
-    <Card as="section" variant="elevated">
-      <div className="card-body stack-md">
-        <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-          <div>
-            <h3 style={{ marginBottom: '0.15rem' }}>Preparation Checklist</h3>
-            <p className="muted-text" style={{ marginBottom: 0 }}>
-              Track choreography, costumes, percussion cues, and stage readiness.
-            </p>
-          </div>
-          <Badge variant={readiness === 100 ? 'success' : 'warning'}>
-            {readiness}% Ready
-          </Badge>
-        </div>
-
-        <div className="progress-track">
-          <div className="progress-fill" style={{ width: `${readiness}%` }} />
-        </div>
-
-        <form className="row-wrap" onSubmit={handleAdd}>
-          <input
-            className="input"
-            style={{ flex: '1 1 240px' }}
-            placeholder="Add task (e.g. Check ghungroo straps)..."
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-          />
-          <select
-            className="select"
-            style={{ flex: '0 1 180px' }}
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-          <Button type="submit" variant="filled" disabled={adding}>
-            <Plus size={16} />
-            <span>Add Task</span>
-          </Button>
-        </form>
-
-        <div className="stack-sm">
-          {checklist.length === 0 ? (
-            <p className="muted-text">No checklist tasks yet. Add your first preparation step above.</p>
-          ) : (
-            checklist.map((item) => (
-              <div
-                key={item._id}
-                className={`checklist-row ${item.completed ? 'completed' : ''}`}
-              >
-                <label className="checklist-check">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(item.completed)}
-                    onChange={() => onToggleItem(item._id, !item.completed)}
-                  />
-                  <div>
-                    <div className={item.completed ? 'checklist-label-done' : ''}>
-                      {item.label}
-                    </div>
-                    <div style={{ marginTop: '0.25rem' }}>
-                      <Badge variant="outline">{item.category}</Badge>
-                    </div>
-                  </div>
-                </label>
-
-                <Button
-                  variant="text"
-                  size="sm"
-                  iconOnly
-                  onClick={() => onRemoveItem(item._id)}
-                  aria-label="Remove checklist task"
-                >
-                  <Trash2 size={15} />
-                </Button>
-              </div>
-            ))
-          )}
+    <section className="workspace-panel">
+      <div className="workspace-panel__header">
+        <div>
+          <h3>Preparation Checklist</h3>
+          <p>Track choreography, instruments, costumes, and stage readiness tasks.</p>
         </div>
       </div>
-    </Card>
+
+      <form className="checklist-add" onSubmit={handleSubmit}>
+        <input
+          type="text"
+          className="form-input"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Add a preparation task (e.g. Tape stage center marker)..."
+        />
+        <select
+          className="form-select checklist-add__cat"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          aria-label="Checklist category"
+        >
+          {CATEGORIES.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat}
+            </option>
+          ))}
+        </select>
+        <Button type="submit" size="md" disabled={adding || !title.trim()}>
+          <Plus size={16} />
+          <span>Add Task</span>
+        </Button>
+      </form>
+
+      {checklist.length === 0 ? (
+        <p className="workspace-empty">No checklist items yet. Add your first preparation step above.</p>
+      ) : (
+        <ul className="checklist-list">
+          {checklist.map((item) => (
+            <li
+              key={item._id}
+              className={`checklist-item ${item.completed ? 'checklist-item--done' : ''}`}
+            >
+              <button
+                type="button"
+                className="checklist-item__check"
+                onClick={() => onToggle(item._id, !item.completed)}
+                aria-pressed={item.completed}
+                aria-label={`Mark "${item.title}" as ${item.completed ? 'incomplete' : 'complete'}`}
+              >
+                {item.completed && <Check size={14} />}
+              </button>
+
+              <div className="checklist-item__content">
+                <span className="checklist-item__title">{item.title}</span>
+                <Badge tone="neutral">{item.category}</Badge>
+              </div>
+
+              <button
+                type="button"
+                className="checklist-item__delete"
+                onClick={() => onRemove(item._id)}
+                aria-label={`Delete "${item.title}"`}
+              >
+                <Trash2 size={15} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

@@ -1,21 +1,18 @@
-import FolkIcon from './FolkIcon';
+import './StatCard.css';
 
-export default function StatCard({ label, value, icon: Icon, folkIcon }) {
+export function StatCard({ label, value, hint, icon: Icon }) {
   return (
     <div className="stat-card">
-      <div>
-        <div className="stat-value">{value}</div>
-        <div className="stat-label">{label}</div>
+      <div className="stat-card__top">
+        <span className="stat-card__label">{label}</span>
+        {Icon && (
+          <span className="stat-card__icon" aria-hidden="true">
+            <Icon size={18} />
+          </span>
+        )}
       </div>
-      {folkIcon ? (
-        <div className="stat-icon" aria-hidden="true">
-          <FolkIcon name={folkIcon} size={22} />
-        </div>
-      ) : Icon ? (
-        <div className="stat-icon" aria-hidden="true">
-          <Icon size={20} />
-        </div>
-      ) : null}
+      <div className="stat-card__value">{value}</div>
+      {hint && <div className="stat-card__hint">{hint}</div>}
     </div>
   );
 }

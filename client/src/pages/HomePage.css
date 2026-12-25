@@ -1,0 +1,144 @@
+.hero {
+  padding: 56px 0 44px;
+  background: radial-gradient(circle at top right, #f5e3cf 0%, var(--bg-page) 58%);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.hero__grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--brand-primary-soft);
+  color: var(--brand-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hero__title {
+  margin-top: 16px;
+  font-size: clamp(2.25rem, 4.4vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.hero__subtitle {
+  margin-top: 16px;
+  font-size: 1.06rem;
+  color: var(--text-secondary);
+  max-width: 580px;
+}
+
+.hero__actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero__panel {
+  background: var(--bg-dark);
+  color: var(--text-on-dark);
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  box-shadow: var(--shadow-md);
+}
+
+.hero__panel-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brand-accent);
+  margin-bottom: 18px;
+}
+
+.hero__highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hero__highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.hero__highlights svg {
+  color: var(--brand-accent);
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.hero__highlights strong {
+  display: block;
+  font-size: 0.96rem;
+  margin-bottom: 2px;
+}
+
+.hero__highlights span {
+  display: block;
+  font-size: 0.85rem;
+  color: #cfc5bb;
+}
+
+.home-stats {
+  margin-top: 32px;
+}
+
+.home-section {
+  padding: 40px 0 18px;
+}
+
+.home-section:last-child {
+  padding-bottom: 64px;
+}
+
+.home-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.home-section__header h2 {
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+}
+
+.home-section__header p {
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-size: 0.95rem;
+}
+
+.home-section__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--brand-primary);
+}
+
+.home-section__link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+  }
+}

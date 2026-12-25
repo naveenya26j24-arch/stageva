@@ -1,237 +1,170 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   CalendarPlus,
   Clock,
   MapPin,
+  Music,
   Shirt,
-  Users,
   Sparkles,
+  Users,
+  LayoutGrid,
 } from 'lucide-react';
-import { stagevaApi } from '../api/client';
-import LoadingSpinner from '../components/common/LoadingSpinner';
-import Badge from '../components/common/Badge';
-import Button from '../components/common/Button';
-import Card from '../components/common/Card';
-import FolkIcon from '../components/common/FolkIcon';
-import { CategoryIllustration } from '../components/common/FolkIllustrations';
-import CreatePlanModal from '../components/planner/CreatePlanModal';
+import { folkFormService } from '../services/folkFormService';
+import { planService } from '../services/planService';
+import { useAsync } from '../hooks/useAsync';
+import { Badge } from '../components/common/Badge';
+import { Button } from '../components/common/Button';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
+import { PlanFormModal } from '../components/planner/PlanFormModal';
+import './FolkDetailPage.css';
 
-export default function FolkDetailPage() {
+export function FolkDetailPage({ showToast }) {
   const { identifier } = useParams();
   const navigate = useNavigate();
-  const [form, setForm] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const [planModalOpen, setPlanModalOpen] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    stagevaApi
-      .getFolkForm(identifier)
-      .then((res) => {
-        if (active) setForm(res.data);
-      })
-      .catch((err) => {
-        if (active) setError(err.message || 'Folk performance form not found.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [identifier]);
+  const {
+    data: form,
+    loading,
+    error,
+  } = useAsync(() => folkFormService.getByIdentifier(identifier), [identifier]);
 
-  async function handleCreatePlan(payload) {
-    const res = await stagevaApi.createPlan(payload);
-    navigate(`/planner/${res.data._id}`);
-  }
+  const handleCreatePlan = async (payload) => {
+    const created = await planService.create(payload);
+    showToast(`Created performance plan "${created.title}".`);
+    navigate(`/planner/${created._id}`);
+  };
 
   if (loading) {
-    return <LoadingSpinner label="Loading folk tradition guide..." />;
+    return (
+      <div className="container page-section">
+        <LoadingSpinner label="Loading folk tradition details..." />
+      </div>
+    );
   }
 
   if (error || !form) {
     return (
-      <div className="container stack-md anim-enter">
-        <Button to="/explore" variant="outlined" style={{ width: 'fit-content' }}>
-          <ArrowLeft size={16} />
-          <span>Back to Explorer</span>
-        </Button>
-        <div className="alert-error">{error || 'Folk form could not be loaded.'}</div>
+      <div className="container page-section stack-md">
+        <div className="error-banner">{error || 'Folk performance form not found.'}</div>
+        <div>
+          <Link to="/explore">
+            <Button variant="outline">
+              <ArrowLeft size={16} /> Back to Explore
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container stack-lg anim-enter">
-      <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-        <Button to="/explore" variant="outlined">
-          <ArrowLeft size={16} />
-          <span>All Folk Forms</span>
-        </Button>
+    <div className="container page-section">
+      <Link to="/explore" className="detail-back">
+        <ArrowLeft size={16} /> Back to all folk forms
+      </Link>
 
-        <Button variant="filled" onClick={() => setPlanModalOpen(true)}>
-          <CalendarPlus size={17} />
-          <span>Plan a {form.title} Performance</span>
-        </Button>
-      </div>
-
-      <Card
-        as="section"
-        variant="elevated"
-        accentColor={form.accentColor || 'var(--brand-terracotta)'}
-      >
-        <CategoryIllustration
-          category={form.category}
-          accentColor={form.accentColor || '#b84a2c'}
-        />
-        <div className="card-body stack-md">
-          <div className="row-wrap">
-            <Badge variant="info">{form.category}</Badge>
-            <Badge variant="warning">{form.difficulty}</Badge>
-            <Badge variant="outline">
-              <MapPin size={12} /> {form.originPlace} • {form.region}
+      <div className="folk-hero" style={{ borderTopColor: form.accentColor }}>
+        <div className="folk-hero__top">
+          <div className="folk-hero__badges">
+            <Badge tone="primary">{form.category}</Badge>
+            <Badge tone="secondary">{form.difficulty}</Badge>
+            <Badge tone="neutral">
+              <MapPin size={12} /> {form.originPlace} ({form.region})
             </Badge>
           </div>
 
+          <Button onClick={() => setPlanModalOpen(true)}>
+            <CalendarPlus size={17} />
+            <span>Plan This Performance</span>
+          </Button>
+        </div>
+
+        <h1 className="folk-hero__title">{form.title}</h1>
+        <p className="folk-hero__summary">{form.summary}</p>
+
+        <div className="folk-hero__facts">
           <div>
-            <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.5rem)' }}>{form.title}</h1>
-            <p
-              style={{
-                fontSize: '1.06rem',
-                color: 'var(--md-sys-color-on-surface-variant)',
-                marginBottom: 0,
-              }}
-            >
-              {form.summary}
-            </p>
+            <Clock size={16} />
+            <span>Prep Timeline: {form.estimatedPrepWeeks} weeks</span>
           </div>
-
-          <div
-            className="row-wrap"
-            style={{ gap: '1.5rem', color: 'var(--md-sys-color-on-surface-variant)' }}
-          >
-            <span className="row-wrap">
-              <Users size={16} />
-              <strong>Ensemble:</strong> {form.ensembleSize}
-            </span>
-            <span className="row-wrap">
-              <Clock size={16} />
-              <strong>Typical Prep:</strong> ~{form.estimatedPrepWeeks} weeks
-            </span>
+          <div>
+            <Users size={16} />
+            <span>Ideal Group: {form.idealGroupSize}</span>
           </div>
         </div>
-      </Card>
-
-      <div className="detail-layout">
-        <div className="stack-md">
-          <Card as="article" variant="elevated">
-            <div className="card-body stack-sm">
-              <h3>Origin &amp; Historical Roots</h3>
-              <p style={{ marginBottom: 0 }}>{form.originHistory}</p>
-            </div>
-          </Card>
-
-          {form.culturalSignificance ? (
-            <Card as="article" variant="elevated">
-              <div className="card-body stack-sm">
-                <h3>Cultural Significance</h3>
-                <p style={{ marginBottom: 0 }}>{form.culturalSignificance}</p>
-              </div>
-            </Card>
-          ) : null}
-
-          <Card as="article" variant="elevated">
-            <div className="card-body stack-sm">
-              <h3 className="row-wrap">
-                <span style={{ color: 'var(--md-sys-color-primary)', display: 'inline-flex' }}>
-                  <FolkIcon name="stage" size={19} />
-                </span>
-                <span>Rhythm, Tempo &amp; Stage Formation</span>
-              </h3>
-              <p>
-                <strong>Rhythm &amp; Tempo:</strong> {form.rhythmAndTempo}
-              </p>
-              <p style={{ marginBottom: 0 }}>
-                <strong>Stage Formation:</strong> {form.stageFormation}
-              </p>
-            </div>
-          </Card>
-
-          {form.rehearsalTips?.length > 0 ? (
-            <Card as="article" variant="elevated">
-              <div className="card-body stack-sm">
-                <h3 className="row-wrap">
-                  <Sparkles size={18} color="var(--brand-terracotta)" />
-                  <span>Rehearsal Tips for Learners</span>
-                </h3>
-                <ul>
-                  {form.rehearsalTips.map((tip, index) => (
-                    <li key={index} style={{ marginBottom: '0.45rem' }}>
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Card>
-          ) : null}
-        </div>
-
-        <aside className="stack-md sticky-aside">
-          <Card variant="filled">
-            <div className="card-body stack-sm">
-              <h3 className="row-wrap">
-                <span style={{ color: 'var(--brand-terracotta)', display: 'inline-flex' }}>
-                  <FolkIcon name="dhol" size={19} />
-                </span>
-                <span>Traditional Instruments</span>
-              </h3>
-              {form.instruments?.length > 0 ? (
-                <div className="row-wrap">
-                  {form.instruments.map((item) => (
-                    <Badge key={item} variant="outline">
-                      {item}
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p className="muted-text">Acoustic folk accompaniment.</p>
-              )}
-            </div>
-          </Card>
-
-          <Card variant="filled">
-            <div className="card-body stack-sm">
-              <h3 className="row-wrap">
-                <Shirt size={18} color="var(--brand-indigo)" />
-                <span>Costumes &amp; Stage Props</span>
-              </h3>
-              {form.costumesAndProps?.length > 0 ? (
-                <ul>
-                  {form.costumesAndProps.map((item, idx) => (
-                    <li key={idx} style={{ marginBottom: '0.35rem' }}>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="muted-text">Traditional regional attire.</p>
-              )}
-            </div>
-          </Card>
-        </aside>
       </div>
 
-      <CreatePlanModal
+      <div className="detail-grid">
+        <article className="detail-card">
+          <h2>Origin &amp; Heritage</h2>
+          <p>{form.originHistory}</p>
+          <h3>Cultural Significance</h3>
+          <p>{form.culturalSignificance}</p>
+        </article>
+
+        <article className="detail-card">
+          <h2>
+            <LayoutGrid size={18} /> Stage Formation &amp; Rhythm
+          </h2>
+          <h3>Stage Layout</h3>
+          <p>{form.stageFormation || 'Flexible stage formation depending on ensemble size.'}</p>
+          <h3>Rhythm &amp; Tempo</h3>
+          <p>{form.rhythmAndTempo || 'Traditional folk cycle led by percussion cues.'}</p>
+        </article>
+
+        <article className="detail-card">
+          <h2>
+            <Music size={18} /> Traditional Instruments
+          </h2>
+          {form.instruments?.length ? (
+            <ul className="detail-list">
+              {form.instruments.map((inst) => (
+                <li key={inst}>{inst}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Acoustic folk accompaniment.</p>
+          )}
+        </article>
+
+        <article className="detail-card">
+          <h2>
+            <Shirt size={18} /> Costumes &amp; Props
+          </h2>
+          {form.costumesAndProps?.length ? (
+            <ul className="detail-list">
+              {form.costumesAndProps.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Traditional regional performance attire.</p>
+          )}
+        </article>
+      </div>
+
+      {form.rehearsalTips?.length > 0 && (
+        <section className="detail-tips">
+          <h2>
+            <Sparkles size={18} /> Rehearsal Tips for Learners
+          </h2>
+          <ul className="detail-tips__list">
+            {form.rehearsalTips.map((tip, index) => (
+              <li key={index}>{tip}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <PlanFormModal
         isOpen={planModalOpen}
         onClose={() => setPlanModalOpen(false)}
         onSubmit={handleCreatePlan}
         folkForms={[form]}
-        preselectedForm={form}
+        defaultFolkFormId={form._id}
       />
     </div>
   );

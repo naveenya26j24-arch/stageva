@@ -1,8 +1,8 @@
 /**
- * Wrap async Express route handlers and forward rejected promises to the error middleware.
+ * Wrap async route handlers to forward rejections to Express error middleware.
  */
 export function asyncHandler(fn) {
-  return function wrappedHandler(req, res, next) {
+  return (req, res, next) => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };
 }
@@ -14,25 +14,22 @@ export function notFoundHandler(req, res) {
   });
 }
 
-export function errorHandler(err, req, res, next) {
-  if (res.headersSent) {
-    return next(err);
-  }
-
+export function errorHandler(err, req, res, _next) {
   let statusCode = err.statusCode || 500;
-  let message = err.message || 'Internal server error';
+  let message = err.message || 'Internal Server Error';
 
   if (err.name === 'ValidationError') {
     statusCode = 400;
-    const details = Object.values(err.errors).map((item) => item.message);
-    message = details.join(', ');
+    message = Object.values(err.errors)
+      .map((val) => val.message)
+      .join(', ');
   } else if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid identifier format for ${err.path}`;
   } else if (err.code === 11000) {
     statusCode = 409;
-    const field = Object.keys(err.keyPattern || {})[0] || 'record';
-    message = `A record with this ${field} already exists`;
+    const duplicateField = Object.keys(err.keyValue || {})[0] || 'field';
+    message = `A record with that ${duplicateField} already exists`;
   }
 
   res.status(statusCode).json({

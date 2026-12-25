@@ -1,9 +1,19 @@
 import mongoose from 'mongoose';
-import { FolkForm, toSlug } from '../models/FolkForm.js';
+import { FolkForm } from '../models/FolkForm.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { createHttpError, slugify } from '../middleware/validateRequest.js';
 
-function escapeRegex(value = '') {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function parseStringList(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === 'string') {
+    return value
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [];
 }
 
 export const getFolkForms = asyncHandler(async (req, res) => {
@@ -23,103 +33,98 @@ export const getFolkForms = asyncHandler(async (req, res) => {
     query.featured = true;
   }
   if (search && search.trim()) {
-    const pattern = new RegExp(escapeRegex(search.trim()), 'i');
+    const regex = new RegExp(search.trim(), 'i');
     query.$or = [
-      { title: pattern },
-      { originPlace: pattern },
-      { region: pattern },
-      { summary: pattern },
-      { instruments: pattern },
+      { title: regex },
+      { originPlace: regex },
+      { region: regex },
+      { summary: regex },
+      { instruments: regex },
     ];
   }
 
-  const [items, regions, categories] = await Promise.all([
-    FolkForm.find(query).sort({ featured: -1, title: 1 }).lean(),
-    FolkForm.distinct('region'),
-    FolkForm.distinct('category'),
-  ]);
-
+  const forms = await FolkForm.find(query).sort({ featured: -1, title: 1 });
   res.json({
     success: true,
-    total: items.length,
-    filters: {
-      regions: regions.sort(),
-      categories: categories.sort(),
-      difficulties: ['Beginner', 'Intermediate', 'Advanced'],
-    },
-    data: items,
+    count: forms.length,
+    data: forms,
   });
 });
 
-export const getFolkFormBySlugOrId = asyncHandler(async (req, res) => {
+export const getFolkFormByIdOrSlug = asyncHandler(async (req, res) => {
   const { identifier } = req.params;
   const filter = mongoose.Types.ObjectId.isValid(identifier)
-    ? { $or: [{ _id: identifier }, { slug: identifier }] }
+    ? { _id: identifier }
     : { slug: identifier.toLowerCase() };
 
-  const folkForm = await FolkForm.findOne(filter).lean();
-
-  if (!folkForm) {
-    return res.status(404).json({
-      success: false,
-      message: 'Folk performance form not found',
-    });
+  const form = await FolkForm.findOne(filter);
+  if (!form) {
+    throw createHttpError(404, 'Folk performance form not found');
   }
 
-  return res.json({
+  res.json({
     success: true,
-    data: folkForm,
+    data: form,
   });
 });
 
 export const createFolkForm = asyncHandler(async (req, res) => {
-  const payload = { ...req.body };
-  if (!payload.slug && payload.title) {
-    payload.slug = toSlug(payload.title);
+  const {
+    title,
+    region,
+    originPlace,
+    category,
+    difficulty,
+    summary,
+    originHistory,
+    culturalSignificance,
+    instruments,
+    costumesAndProps,
+    rhythmAndTempo,
+    stageFormation,
+    rehearsalTips,
+    estimatedPrepWeeks,
+    idealGroupSize,
+    accentColor,
+    featured,
+  } = req.body;
+
+  if (!title || !region || !originPlace || !category || !summary) {
+    throw createHttpError(
+      400,
+      'Title, region, originPlace, category, and summary are required'
+    );
   }
 
-  const created = await FolkForm.create(payload);
+  const baseSlug = slugify(title);
+  const existing = await FolkForm.findOne({ slug: baseSlug });
+  const slug = existing ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
+
+  const created = await FolkForm.create({
+    title,
+    slug,
+    region,
+    originPlace,
+    category,
+    difficulty: difficulty || 'Beginner',
+    summary,
+    originHistory: originHistory || summary,
+    culturalSignificance:
+      culturalSignificance ||
+      'Preserved by local communities and passed down through seasonal and celebratory gatherings.',
+    instruments: parseStringList(instruments),
+    costumesAndProps: parseStringList(costumesAndProps),
+    rhythmAndTempo: rhythmAndTempo || '',
+    stageFormation: stageFormation || '',
+    rehearsalTips: parseStringList(rehearsalTips),
+    estimatedPrepWeeks: Number(estimatedPrepWeeks) || 4,
+    idealGroupSize: idealGroupSize || '4-12 performers',
+    accentColor: accentColor || '#B84A2E',
+    featured: Boolean(featured),
+  });
+
   res.status(201).json({
     success: true,
-    message: 'Folk performance form added to library',
     data: created,
-  });
-});
-
-export const updateFolkForm = asyncHandler(async (req, res) => {
-  const { id } = req.params;
-  const updated = await FolkForm.findByIdAndUpdate(id, req.body, {
-    new: true,
-    runValidators: true,
-  });
-
-  if (!updated) {
-    return res.status(404).json({
-      success: false,
-      message: 'Folk performance form not found',
-    });
-  }
-
-  return res.json({
-    success: true,
-    message: 'Folk performance form updated',
-    data: updated,
-  });
-});
-
-export const deleteFolkForm = asyncHandler(async (req, res) => {
-  const { id } = req.params;
-  const deleted = await FolkForm.findByIdAndDelete(id);
-
-  if (!deleted) {
-    return res.status(404).json({
-      success: false,
-      message: 'Folk performance form not found',
-    });
-  }
-
-  return res.json({
-    success: true,
-    message: 'Folk performance form removed',
   });
 });

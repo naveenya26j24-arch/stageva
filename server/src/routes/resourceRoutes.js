@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { getResources, createResource } from '../controllers/resourceController.js';
+import { getGuides, getPlatformStats } from '../controllers/resourceController.js';
 
 const router = Router();
 
-router.route('/').get(getResources).post(createResource);
+router.get('/guides', getGuides);
+router.get('/stats', getPlatformStats);
 
 export default router;

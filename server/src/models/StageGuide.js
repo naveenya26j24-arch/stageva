@@ -6,18 +6,17 @@ const stageGuideSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Guide title is required'],
       trim: true,
-      maxlength: 140,
     },
     category: {
       type: String,
+      required: [true, 'Category is required'],
       enum: [
         'Stagecraft',
         'Costume & Props',
-        'Rhythm & Acoustics',
-        'Warm-Up & Injury Care',
+        'Rhythm & Cueing',
+        'Warm-up & Safety',
         'Glossary',
       ],
-      required: true,
     },
     readTimeMinutes: {
       type: Number,
@@ -27,16 +26,17 @@ const stageGuideSchema = new mongoose.Schema(
     },
     summary: {
       type: String,
-      required: true,
+      required: [true, 'Summary is required'],
       trim: true,
     },
-    keyPoints: {
+    keyTakeaways: {
       type: [String],
       default: [],
     },
-    applicableCategories: {
-      type: [String],
-      default: [],
+    content: {
+      type: String,
+      required: [true, 'Content is required'],
+      trim: true,
     },
   },
   {

@@ -1,105 +1,58 @@
-import { MapPin, Clock, ArrowRight, CalendarPlus } from 'lucide-react';
-import Badge from '../common/Badge';
-import Button from '../common/Button';
-import Card from '../common/Card';
-import FolkIcon from '../common/FolkIcon';
-import { CategoryIllustration } from '../common/FolkIllustrations';
+import { Link } from 'react-router-dom';
+import { Clock, MapPin, Users, ArrowRight } from 'lucide-react';
+import { Card } from '../common/Card';
+import { Badge } from '../common/Badge';
+import './FolkFormCard.css';
 
-const difficultyVariant = {
+const DIFFICULTY_TONE = {
   Beginner: 'success',
-  Intermediate: 'warning',
-  Advanced: 'danger',
+  Intermediate: 'accent',
+  Advanced: 'primary',
 };
 
-export default function FolkFormCard({ form, onStartPlan }) {
+export function FolkFormCard({ form }) {
   return (
-    <Card
-      as="article"
-      variant="elevated"
-      interactive
-      accentColor={form.accentColor || 'var(--brand-terracotta)'}
-      style={{ display: 'flex', flexDirection: 'column' }}
-    >
-      <CategoryIllustration
-        category={form.category}
-        accentColor={form.accentColor || '#b84a2c'}
-      />
+    <Card interactive accentColor={form.accentColor} className="folk-card">
+      <div className="folk-card__banner" style={{ backgroundColor: form.accentColor }}>
+        <span className="folk-card__category">{form.category}</span>
+        <Badge tone={DIFFICULTY_TONE[form.difficulty] || 'neutral'}>{form.difficulty}</Badge>
+      </div>
 
-      <div
-        className="card-body"
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.78rem', flex: 1 }}
-      >
-        <div className="row-wrap" style={{ justifyContent: 'space-between' }}>
-          <Badge variant="info">{form.category}</Badge>
-          <Badge variant={difficultyVariant[form.difficulty] || 'default'}>
-            {form.difficulty}
-          </Badge>
+      <div className="folk-card__body">
+        <div className="folk-card__origin">
+          <MapPin size={14} aria-hidden="true" />
+          <span>
+            {form.originPlace} · {form.region}
+          </span>
         </div>
 
-        <div>
-          <h3 style={{ marginBottom: '0.25rem' }}>{form.title}</h3>
-          <div className="row-wrap muted-text" style={{ fontSize: '0.84rem' }}>
-            <MapPin size={14} />
-            <span>
-              {form.originPlace} ({form.region})
-            </span>
-          </div>
-        </div>
+        <h3 className="folk-card__title">{form.title}</h3>
+        <p className="folk-card__summary">{form.summary}</p>
 
-        <p
-          style={{
-            color: 'var(--md-sys-color-on-surface-variant)',
-            fontSize: '0.92rem',
-            flex: 1,
-            marginBottom: 0,
-          }}
-        >
-          {form.summary}
-        </p>
-
-        {form.instruments?.length > 0 ? (
-          <div className="row-wrap" style={{ gap: '0.4rem' }}>
-            <span style={{ color: 'var(--ink-muted)', display: 'inline-flex' }}>
-              <FolkIcon name="dhol" size={15} />
-            </span>
+        {form.instruments && form.instruments.length > 0 && (
+          <div className="folk-card__tags">
             {form.instruments.slice(0, 3).map((instrument) => (
-              <Badge key={instrument} variant="outline">
+              <span key={instrument} className="folk-card__tag">
                 {instrument}
-              </Badge>
+              </span>
             ))}
           </div>
-        ) : null}
+        )}
 
-        <div
-          className="row-wrap"
-          style={{
-            justifyContent: 'space-between',
-            paddingTop: '0.72rem',
-            borderTop: '1px solid var(--md-sys-color-outline-variant)',
-          }}
-        >
-          <span className="row-wrap muted-text" style={{ fontSize: '0.82rem' }}>
-            <Clock size={14} />
-            <span>~{form.estimatedPrepWeeks} wks prep</span>
-          </span>
-
-          <div className="row-wrap" style={{ gap: '0.45rem' }}>
-            {onStartPlan ? (
-              <Button
-                variant="tonal"
-                size="sm"
-                onClick={() => onStartPlan(form)}
-                title="Create a performance plan for this form"
-              >
-                <CalendarPlus size={14} />
-                <span>Plan</span>
-              </Button>
-            ) : null}
-            <Button to={`/explore/${form.slug}`} variant="filled" size="sm">
-              <span>Explore</span>
-              <ArrowRight size={14} />
-            </Button>
+        <div className="folk-card__footer">
+          <div className="folk-card__meta">
+            <span>
+              <Clock size={14} aria-hidden="true" /> {form.estimatedPrepWeeks} wks prep
+            </span>
+            <span>
+              <Users size={14} aria-hidden="true" /> {form.idealGroupSize}
+            </span>
           </div>
+
+          <Link to={`/explore/${form.slug}`} className="folk-card__link">
+            <span>Explore guide</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </Card>

@@ -1,476 +1,464 @@
+import { FolkForm } from '../models/FolkForm.js';
+import { PerformancePlan } from '../models/PerformancePlan.js';
+import { StageGuide } from '../models/StageGuide.js';
+
 export const folkFormsSeed = [
-  {
-    title: 'Theyyam',
-    slug: 'theyyam',
-    region: 'South India',
-    originPlace: 'North Malabar, Kerala',
-    category: 'Ritual & Processional',
-    difficulty: 'Advanced',
-    summary:
-      'A sacred ritual dance-theatre tradition from North Malabar where performers embody ancestral spirits and folk deities through intricate face paint, towering headgear, and percussive trance rhythms.',
-    originHistory:
-      'Rooted in ancient Dravidian hero-worship and village shrine traditions (kavus) of Kannur and Kasaragod, Theyyam predates codified classical theatre and preserves oral ballads known as Thottam Pattu.',
-    culturalSignificance:
-      'Serves as a living bridge between community memory, agrarian cycles, and social justice folklore, with hereditary performers blessing households and mediating local disputes.',
-    instruments: ['Chenda', 'Elathalam (Cymbals)', 'Kuzhal (Wind Pipe)', 'Veekku Chenda'],
-    costumesAndProps: [
-      'Mudi (towering bamboo & cloth crown)',
-      'Mukhamezhuthu (natural mineral facial painting)',
-      'Red silk waistcloth & palm-leaf skirt',
-      'Kachamani (brass ankle bells)',
-    ],
-    rhythmAndTempo:
-      'Begins with slow narrative Thottam chanting, building through Chenda melam crescendos into rapid Kalasham footwork bursts.',
-    stageFormation:
-      'Open courtyard shrine perimeter with drummers flanking upstage left and ritual torchbearers illuminating the central circular path.',
-    rehearsalTips: [
-      'Condition neck and upper-back posture before rehearsing with the weighted Mudi headgear.',
-      'Practice Thottam vocal breath control separately from rapid ankle-bell footwork.',
-      'Rehearse turning radius carefully when staging indoors to protect tall crowns from low rigging.',
-    ],
-    estimatedPrepWeeks: 10,
-    ensembleSize: '1 lead performer + 4–6 percussionists',
-    accentColor: '#b84a2c',
-    featured: true,
-  },
-  {
-    title: 'Purulia Chhau',
-    slug: 'purulia-chhau',
-    region: 'East India',
-    originPlace: 'Purulia, West Bengal',
-    category: 'Theatre & Mask',
-    difficulty: 'Advanced',
-    summary:
-      'An athletic, martial-inspired masked dance drama depicting mythological epics through soaring leaps, acrobatic turns, and expressive torso and shoulder isolation.',
-    originHistory:
-      'Evolved in the Chota Nagpur plateau from martial training exercises (parikhanda) blended with tribal harvest festivals and Puranic storytelling.',
-    culturalSignificance:
-      'Celebrated during the Chaitra Parva spring festival, unifying village artisans—mask makers of Charida, drummers, and martial dancers—in all-night performances.',
-    instruments: ['Dhol', 'Dhamsa (Kettledrum)', 'Shehnai', 'Chadchadi'],
-    costumesAndProps: [
-      'Handcrafted papier-mache Charida masks',
-      'Bright velvet tunics & striped dhotis',
-      'Ceremonial wooden swords & shields',
-      'Peacock-feather crown embellishments',
-    ],
-    rhythmAndTempo:
-      'Explosive Dhamsa bass strikes mark heroic entries and mid-air somersaults, contrasted with lyrical Shehnai interludes.',
-    stageFormation:
-      'Large central arena or wide proscenium diagonal crosses allowing full-speed acrobatic leaps.',
-    rehearsalTips: [
-      'Drilling mask-breath alignment prevents fogging and oxygen fatigue during intense leaps.',
-      'Use upper-torso and head tilts rather than facial expressions to project emotion through the mask.',
-      'Always warm up ankles, hamstrings, and landing mechanics on sprung or matted surfaces.',
-    ],
-    estimatedPrepWeeks: 8,
-    ensembleSize: '6–14 performers',
-    accentColor: '#c97b28',
-    featured: true,
-  },
-  {
-    title: 'Bihu',
-    slug: 'bihu',
-    region: 'Northeast India',
-    originPlace: 'Brahmaputra Valley, Assam',
-    category: 'Dance',
-    difficulty: 'Beginner',
-    summary:
-      'A joyous agrarian folk dance celebrating the Assamese New Year and spring harvest with brisk hip sways, rhythmic hand gestures, and spirited call-and-response folk songs.',
-    originHistory:
-      'Originated in rural Rongali Bihu spring gatherings across Assam where young men and women sang Bihu Naam couplets and danced in open meadows to celebrate fertility and renewal.',
-    culturalSignificance:
-      'Stands as Assam’s unifying cultural emblem across communities, marking seasonal transitions, hospitality, and community celebration.',
-    instruments: ['Bihu Dhol', 'Pepa (Buffalo-horn pipe)', 'Gogona (Jaw harp)', 'Taal (Cymbals)', 'Toka (Bamboo clapper)'],
-    costumesAndProps: [
-      'Muga silk Mekhela Chador with red motifs',
-      'Gamosa (handwoven red-and-white towel)',
-      'Kopou Phool (foxtail orchid hair ornament)',
-      'Dhoti & embroidered jacket for male dancers',
-    ],
-    rhythmAndTempo:
-      'Upbeat 4/4 and syncopated 6/8 Dhol patterns that accelerate sharply during group circle finales.',
-    stageFormation:
-      'Alternating lines and concentric circles with musicians seated or standing upstage center.',
-    rehearsalTips: [
-      'Keep shoulders relaxed so hip and wrist movements stay fluid rather than stiff.',
-      'Cue Pepa and Dhol transitions cleanly during Bihu Geet vocal call-and-response.',
-      'Pin Mekhela pleats securely before practicing fast circular pivots.',
-    ],
-    estimatedPrepWeeks: 3,
-    ensembleSize: '8–16 performers',
-    accentColor: '#9e2a2b',
-    featured: true,
-  },
   {
     title: 'Garba',
     slug: 'garba',
-    region: 'West India',
-    originPlace: 'Gujarat',
-    category: 'Dance',
+    region: 'South Asia',
+    originPlace: 'Gujarat, India',
+    category: 'Folk Dance',
     difficulty: 'Beginner',
     summary:
-      'A cyclical community dance performed around a central illuminated earthen lamp, weaving synchronized claps, sweeping turns, and escalating rhythmic circles.',
+      'Circular community folk dance performed around a central lamp or shrine, built on graceful claps, turns, and progressive tempo cycles.',
     originHistory:
-      'Derived from the Sanskrit word "garbha" (womb), traditionally danced during Navratri around a perforated clay pot (garbo) housing an oil lamp symbolizing life and cosmic continuity.',
+      'Rooted in rural Gujarat, Garba takes its name from the Sanskrit "Garbha Deep" — an earthen perforated pot holding a lit lamp symbolizing life and devotion. Historically danced in village courtyards during Navratri, it evolved into structured choreographic circles for cultural stages.',
     culturalSignificance:
-      'Invites multi-generational participation in neighborhood courtyards and festival grounds, reinforcing communal harmony and devotion.',
-    instruments: ['Dhol', 'Dholak', 'Harmonium', 'Manjira', 'Bansuri'],
+      'Celebrates cyclical time, community cohesion, and seasonal renewal, welcoming learners of all ages into concentric moving rings.',
+    instruments: ['Dhol', 'Dholak', 'Tabla', 'Harmonium', 'Shehnai', 'Manjira'],
     costumesAndProps: [
-      'Mirror-work Chaniya Choli with Odhni',
-      'Kediyu & Koti jacket with turban',
-      'Perforated brass or clay Garbo lamp',
-      'Oxidized silver bangles & anklets',
+      'Chaniya Choli with mirror-work embroidery',
+      'Kediyu & Dhoti with embroidered waist sash',
+      'Garbo (earthen pot with brass lamp / LED diya)',
+      'Dandiya sticks for paired transition segments',
     ],
     rhythmAndTempo:
-      'Starts in graceful 6-beat (Dadra) or 8-beat (Keherva) claps (taali) and builds continuously into brisk 3-taali and Dodhiya spins.',
+      'Starts in slow 6-beat or 8-beat Keherwa grooves (90 BPM) and accelerates cleanly into energetic double-time claps (140+ BPM).',
     stageFormation:
-      'Concentric counter-clockwise circles radiating around a raised centerpiece lamp.',
+      'Concentric circles rotating counter-clockwise around a central illuminated Garbo prop; outer ring mirrors inner ring clap-turns.',
     rehearsalTips: [
-      'Maintain uniform arm radius across the circle so spacing stays balanced during tempo increases.',
-      'Mark directional clap cues (2-taali, 3-taali) with visual head nods from circle captains.',
-      'Use battery-safe LED diyas inside clay lamps for indoor stage compliance.',
+      'Practice the 3-clap ("Tran Taali") weight shift slowly before adding full spins.',
+      'Mark spacing intervals with floor tape so concentric rings stay symmetrical.',
+      'Assign one lead percussionist or audio cue to signal the acceleration shift.',
     ],
     estimatedPrepWeeks: 3,
-    ensembleSize: '10–24 performers',
-    accentColor: '#d48b28',
+    idealGroupSize: '8-24 performers',
+    accentColor: '#C84B31',
+    featured: true,
+  },
+  {
+    title: 'Kalbelia',
+    slug: 'kalbelia',
+    region: 'South Asia',
+    originPlace: 'Rajasthan, India',
+    category: 'Folk Dance',
+    difficulty: 'Intermediate',
+    summary:
+      'Fluid, serpentine desert folk dance celebrated for rapid swirling skirts, agile floor bends, and improvisational interplay with live reed music.',
+    originHistory:
+      'Created by the Kalbelia community of the Thar Desert, traditionally snake charmers and oral storytellers. Recognized by UNESCO as Intangible Cultural Heritage, its movements mirror sinuous desert trails and lively camp gatherings.',
+    culturalSignificance:
+      'Embodies desert resilience and spontaneous musical dialogue between dancers and folk instrumentalists.',
+    instruments: ['Pungi (Been)', 'Dufli', 'Khajri', 'Morchang', 'Dholak', 'Khanjari'],
+    costumesAndProps: [
+      'Black flared Ghagra with silver gota-patti & mirror borders',
+      'Embroidered Angrakhi blouse and Odhani veil',
+      'Silver ghungroo anklets & tribal bangles',
+    ],
+    rhythmAndTempo:
+      'Syncopated 4/4 and 7/8 folk cycles driven by Pungi melodies and brisk Dufli rim shots.',
+    stageFormation:
+      'Semi-circular seated musician arc upstage; 2 to 6 dancers enter on diagonal lines and converge center stage for rapid skirt-spin sequences.',
+    rehearsalTips: [
+      'Condition core and ankle stability before attempting low backbends or floor picks.',
+      'Rehearse in full flared skirts early so performers judge spin clearance accurately.',
+      'Cue the tempo break with eye contact between lead dancer and Dholak player.',
+    ],
+    estimatedPrepWeeks: 5,
+    idealGroupSize: '2-8 performers',
+    accentColor: '#A63A50',
     featured: true,
   },
   {
     title: 'Yakshagana',
     slug: 'yakshagana',
-    region: 'South India',
-    originPlace: 'Coastal Karnataka (Udupi & Dakshina Kannada)',
-    category: 'Theatre & Mask',
+    region: 'South Asia',
+    originPlace: 'Coastal Karnataka, India',
+    category: 'Folk Theatre',
     difficulty: 'Advanced',
     summary:
-      'A vibrant night-long folk theatre combining improvised philosophical dialogue, vigorous circular footwork, ornate golden crowns, and thunderous Maddale-Chande percussion.',
+      'Grand nocturnal folk dance-drama fusing vigorous footwork, painted crowns, expressive dialogue, and thunderous percussion.',
     originHistory:
-      'Developed between the 11th and 16th centuries out of Bhakti-era musical storytelling and Vaishnava temple performances in coastal Karnataka.',
+      'Emerging between the 11th and 16th centuries in coastal Karnataka, Yakshagana ("Song of the Celestial Spirits") combines classical epic storytelling with regional folk theatre traditions like Tala-Maddale.',
     culturalSignificance:
-      'Preserves Kannada and Tulu literary traditions while offering live improvised wit, moral debate, and mythological spectacle to rural and urban audiences.',
-    instruments: ['Chande', 'Maddale', 'Taala (Bronze cymbals)', 'Harmonium (Peti)'],
+      'Preserves oral poetry, improvised moral debate, and vivid artisanal headgear craftsmanship across generations.',
+    instruments: ['Chande', 'Maddale', 'Taala (Bronze Cymbals)', 'Harmonium (Shruti)'],
     costumesAndProps: [
-      'Kireeta & Pagade sculpted headpieces',
-      'Gilded wooden shoulder ornaments (Bhujakeerthi)',
-      'Checkered lower skirts (Kachche)',
-      'Bold natural facial makeup (Vesha)',
+      'Mundasu or Kirita ornate wooden crown',
+      'Kachche draped lower garment with checkered waistcloth',
+      'Facial makeup (Bannagarike) and wooden shoulder wings (Bhujakeerthi)',
     ],
     rhythmAndTempo:
-      'Driven by the Bhagavata (lead singer-director) guiding shifting talas—Eka, Roopaka, and Triputa—with explosive Chande punctuation.',
+      'Complex Talas (Eka, Rupaka, Adi, Matte) led by the Bhagavata singer and pierced by explosive Chande rolls.',
     stageFormation:
-      'Upstage Himmela orchestra seated behind a half-curtain (Tere) entrance for dramatic character reveals.',
+      'Elevated Bhagavata & percussionists upstage center; dramatic curtain-reveal (Tere) entrance at mid-stage followed by diagonal battle or dialogue arcs.',
     rehearsalTips: [
-      'Practice knees-bent mandala stance daily to sustain stamina during multi-minute spinning sequences.',
-      'Coordinate eye contact with the Bhagavata before delivering improvised prose dialogues.',
-      'Allow 90 minutes pre-show for facial makeup and Pagade headgear tying.',
+      'Practice knee-bent stance (Mandi) in short 10-minute intervals to build endurance.',
+      'Secure headgear straps tightly during rehearsal before full-speed spinning leaps.',
+      'Time the hand-held curtain entrance precisely to the opening Bhagavata invocation.',
     ],
-    estimatedPrepWeeks: 9,
-    ensembleSize: '6–12 performers + 3–4 musicians',
-    accentColor: '#2c4257',
-    featured: false,
+    estimatedPrepWeeks: 8,
+    idealGroupSize: '6-14 performers',
+    accentColor: '#B87A1E',
+    featured: true,
   },
   {
-    title: 'Kalbelia',
-    slug: 'kalbelia',
-    region: 'North & West India',
-    originPlace: 'Thar Desert, Rajasthan',
-    category: 'Dance',
-    difficulty: 'Intermediate',
+    title: 'Purulia Chhau',
+    slug: 'purulia-chhau',
+    region: 'South Asia',
+    originPlace: 'West Bengal & Jharkhand, India',
+    category: 'Ritual & Narrative',
+    difficulty: 'Advanced',
     summary:
-      'A sinuous, high-energy desert folk dance renowned for swirling black mirror-embroidered skirts, serpentine hand undulations, and daring balance feats set to Been melodies.',
+      'Athletic masked folk performance combining martial leaps, stylized animal gaits, and heroic storytelling.',
     originHistory:
-      'Created by the nomadic Kalbelia community of Rajasthan, traditionally snake handlers whose women translated desert survival and celebration into fluid dance and song.',
+      'Developed in the Purulia region out of seasonal harvest festivals and martial training camps (Paika), Purulia Chhau uses handcrafted papier-mache masks that demand whole-body expressiveness.',
     culturalSignificance:
-      'Inscribed on UNESCO’s Representative List of the Intangible Cultural Heritage of Humanity as a living archive of nomadic oral poetry and music.',
-    instruments: ['Poongi / Been (Woodwind)', 'Dufli (Frame drum)', 'Khuralio', 'Dholak', 'Khanjari'],
+      'Celebrates the Chaitra Parva spring harvest while showcasing Bengal’s iconic mask-making artisans.',
+    instruments: ['Dhamsa (Kettle Drum)', 'Dhol', 'Shehnai', 'Jhanj'],
     costumesAndProps: [
-      'Black Kalbelia Ghagra with silver gota-patti & mirror work',
-      'Angrakhi blouse & matching Odhni veil',
-      'Traditional silver hansli necklace & anklets',
+      'Hand-painted Purulia papier-mache mask with peacock-feather crown',
+      'Velvet embroidered tunic and striped dhoti',
+      'Ceremonial wooden sword, bow, or trident prop',
     ],
     rhythmAndTempo:
-      'Undulating 8-beat desert groove that accelerates steadily until dancers execute rapid continuous spins.',
+      'Deep, resonant Dhamsa bass pulses paired with rapid Dhol cross-rhythms guiding jumps and freezes.',
     stageFormation:
-      'Semi-circle of musicians seated downstage right or upstage center framing 1–4 featured soloists.',
+      'Wide open stage floor with clear landing zones; solo or duel center vignettes flanked by ensemble chorus.',
     rehearsalTips: [
-      'Spot a fixed visual anchor on the horizon during continuous spins to avoid dizziness.',
-      'Rehearse skirt-flare control so sweeping hems clear seated musicians safely.',
-      'Stretch lower back and hip flexors before practicing floor-level backbend picks.',
+      'Always test peripheral vision and breathing ventilation in the mask prior to stage day.',
+      'Use gymnastic mats during early rehearsals for aerial turns and knee drops.',
+      'Exaggerate torso angles and shoulder tilts because facial expressions are masked.',
     ],
-    estimatedPrepWeeks: 5,
-    ensembleSize: '2–6 dancers + 3 musicians',
-    accentColor: '#6d3b47',
+    estimatedPrepWeeks: 7,
+    idealGroupSize: '5-12 performers',
+    accentColor: '#2E6B5E',
     featured: false,
   },
   {
-    title: 'Lavani',
-    slug: 'lavani',
-    region: 'West India',
-    originPlace: 'Maharashtra',
-    category: 'Music & Storytelling',
-    difficulty: 'Intermediate',
-    summary:
-      'An expressive narrative song-and-dance art blending sharp rhythmic ghungroo footwork, rapid abhinaya expressions, and crisp nine-yard Nauvari saree draping.',
-    originHistory:
-      'Grew in 18th-century Maharashtra as poetic ballads sung for weary soldiers and rural communities, later flourishing on the Sangeet Bari folk theatre stage.',
-    culturalSignificance:
-      'Combines sharp social commentary, devotional humor, and rhythmic virtuosity led by commanding female performers and Dholki percussionists.',
-    instruments: ['Dholki', 'Tuntuna', 'Manjira', 'Harmonium'],
-    costumesAndProps: [
-      'Nine-yard Nauvari saree in Kashta drape',
-      'Heavy brass Ghungroo (ankle bells)',
-      'Traditional Kolhapuri saaj & Nath nose ring',
-    ],
-    rhythmAndTempo:
-      'Crisp 6-beat and 8-beat Dholki thekas featuring dramatic pauses (tihais) synced to eyebrow and wrist flourishes.',
-    stageFormation:
-      'Central soloist or trio downstage with seated Dholki and Harmonium accompanists framing upstage.',
-    rehearsalTips: [
-      'Match foot-stamp accents precisely to the Dholki baaya bass stroke.',
-      'Practice delivering spoken-sung mukhda lines clearly without losing breath during turns.',
-      'Double-pin the Nauvari pallu so arm extensions remain unobstructed.',
-    ],
-    estimatedPrepWeeks: 5,
-    ensembleSize: '1–4 performers + 3 musicians',
-    accentColor: '#8f2d56',
-    featured: false,
-  },
-  {
-    title: 'Baul Sangeet',
-    slug: 'baul-sangeet',
-    region: 'East India',
-    originPlace: 'Birbhum & Nadia, Bengal',
-    category: 'Music & Storytelling',
+    title: 'Bhangra',
+    slug: 'bhangra',
+    region: 'South Asia',
+    originPlace: 'Punjab, India & Pakistan',
+    category: 'Folk Dance',
     difficulty: 'Beginner',
     summary:
-      'Mystic minstrel singing and ecstatic circular stepping accompanied by the single-stringed Ektara and waist-tied Duggi drum, celebrating humanism and inner devotion.',
+      'High-energy harvest folk dance powered by bouncing shoulder lifts, crisp heel-toe footwork, and exuberant Dhol rhythms.',
     originHistory:
-      'Born from syncretic Sufi, Sahajiya, and Vaishnava wandering bard lineages across Bengal, transmitting egalitarian philosophy through oral poetry.',
+      'Born as a joyful agricultural dance celebrating the Vaisakhi wheat harvest across Punjab, Bhangra evolved from rural Boliyan song circles into vibrant synchronized stage choreography.',
     culturalSignificance:
-      'Honored by UNESCO as Intangible Cultural Heritage, Baul songs challenge rigid social boundaries through metaphor, humor, and acoustic intimacy.',
-    instruments: ['Ektara (Single-string drone)', 'Duggi (Waist drum)', 'Dotara', 'Khamak', 'Nupur'],
+      'Channels communal gratitude, athletic vitality, and celebratory storytelling through folk couplets.',
+    instruments: ['Dhol', 'Tumbi', 'Algoze', 'Chimta', 'Dhad'],
     costumesAndProps: [
-      'Saffron or ochre Alkhella robe',
-      'Patchwork shoulder bag (Jhola)',
-      'Handcrafted bamboo-gourd Ektara',
+      'Bright embroidered Kurta, Vest (Jugni), and pleated Lungi/Chadra',
+      'Fan-crested Turban (Pagri / Turla)',
+      'Saap (wooden clapper) & Khunda (ornate shepherd staff)',
     ],
     rhythmAndTempo:
-      'Warm 6/8 and 7/8 folk grooves driven by simultaneous plucked Ektara drone and palm-struck Duggi.',
+      'Driving 8-beat Chaal and Dhamal Dhol patterns (110–135 BPM) with sharp accent drops.',
     stageFormation:
-      'Intimate acoustic semi-circle or standing minstrel cluster ideal for small studios and courtyards.',
+      'Dynamic V-formations, staggered rows, and twin-partner circles showcasing synchronized Saap claps.',
     rehearsalTips: [
-      'Balance Ektara tension consistently before stage entry so the drone matches vocal pitch.',
-      'Keep Duggi strokes crisp at low stage monitor volumes to preserve acoustic warmth.',
-      'Engage the audience with brief spoken story context between verses.',
+      'Keep knees soft and buoyant so shoulder bounces stay relaxed rather than rigid.',
+      'Synchronize Saap opening/closing snaps to beat 1 and beat 5 on a metronome.',
+      'Build stamina with 3-minute continuous footwork drills before polishing formations.',
     ],
-    estimatedPrepWeeks: 3,
-    ensembleSize: '2–5 minstrels',
-    accentColor: '#c96f1e',
-    featured: false,
+    estimatedPrepWeeks: 4,
+    idealGroupSize: '6-16 performers',
+    accentColor: '#D97706',
+    featured: true,
   },
   {
-    title: 'Dollu Kunitha',
-    slug: 'dollu-kunitha',
-    region: 'South India',
-    originPlace: 'North & Central Karnataka',
+    title: 'Taiko Folk Ensemble',
+    slug: 'taiko-folk-ensemble',
+    region: 'East Asia',
+    originPlace: 'Rural Prefectures, Japan',
     category: 'Percussion Ensemble',
     difficulty: 'Intermediate',
     summary:
-      'A thunderous, high-stamina drum dance where performers sling large hollow-wood Dollu drums across their shoulders and execute synchronized leaps and pyramid formations.',
+      'Choreographed communal drumming blending martial stances, vocal kiai calls, and thunderous multi-drum polyrhythms.',
     originHistory:
-      'Practiced by the Kuruba community as a ritual offering to Beereshwara (Beeralingeswara), blending pastoral devotion with synchronized warrior-like agility.',
+      'Rooted in Japanese village festivals (Matsuri), agricultural prayers, and folk theater accompaniment, modern Kumidaiko ensembles arrange multiple barrel drums on stage as both musical and visual choreography.',
     culturalSignificance:
-      'Opens civic processions and cultural festivals across Karnataka with unmistakable acoustic power and tight ensemble discipline.',
-    instruments: ['Dollu (Large double-headed drum)', 'Taala (Brass cymbals)', 'Flute'],
+      'Unites physical discipline, breath synchronization, and communal festival energy.',
+    instruments: ['Nagado-daiko', 'Shime-daiko', 'Odaiko', 'Shinobue Flute', 'Chappa Cymbals'],
     costumesAndProps: [
-      'Shoulder-slung Dollu drums with curved beaters',
-      'Black/maroon dhoti & white embroidered sash',
-      'Traditional headgear & ankle bells',
+      'Happi festival coat & Obi sash',
+      'Hachimaki headband & Tabi split-toe footwear',
+      'Bachi wooden drumsticks (oak or magnolia)',
     ],
     rhythmAndTempo:
-      'Commanding unison strikes in 4/4 and 7/8 cycles that alternate between marching cadence and rapid jump accents.',
+      'Grounded 4/4 festival grooves (Matsuri-bayashi) interspersed with call-and-response solo builds.',
     stageFormation:
-      'Two-column processional entry opening into V-formations, circles, and tiered shoulder pyramids.',
+      'Semi-circle of angled Nagado drums framing a raised center Odaiko; drummers rotate stations mid-piece.',
     rehearsalTips: [
-      'Adjust drum strap length evenly across the ensemble so arm strike angles look uniform.',
-      'Practice silent footwork counts before adding full-volume drum strikes indoors.',
-      'Assign one lead drummer to signal tempo shifts visually.',
+      'Drill basic "Don-Ko" alternating strokes with full arm extension from the core.',
+      'Tape drum stand positions clearly on stage to allow smooth station swaps.',
+      'Rehearse vocal Kakegoe calls together so tempo stays locked across pauses.',
+    ],
+    estimatedPrepWeeks: 5,
+    idealGroupSize: '4-10 performers',
+    accentColor: '#991B1B',
+    featured: false,
+  },
+  {
+    title: 'Sevillanas',
+    slug: 'sevillanas',
+    region: 'Europe',
+    originPlace: 'Andalusia, Spain',
+    category: 'Folk Dance',
+    difficulty: 'Intermediate',
+    summary:
+      'Four-copla social and stage folk dance marked by expressive wrist circles, crisp zapateado steps, and paired passing turns.',
+    originHistory:
+      'Evolving from Castilian Seguidillas in 19th-century Seville, Sevillanas became the quintessential Andalusian fairground folk dance performed at spring ferias and cultural showcases.',
+    culturalSignificance:
+      'Bridges everyday social celebration with refined Flamenco posture, palmas clapping, and musical phrasing.',
+    instruments: ['Flamenco Guitar', 'Castanets (Palillos)', 'Cajon', 'Palmas (Handclaps)'],
+    costumesAndProps: [
+      'Ruffled Traje de Flamenca dress or tailored high-waist trousers',
+      'Fringed Mantoncillo shawl & flower hairpiece',
+      'Heeled character shoes and wooden castanets',
+    ],
+    rhythmAndTempo:
+      'Lively 3/4 waltz-compas grouped in 6-beat phrases across four distinct musical verses (Coplas).',
+    stageFormation:
+      'Facing pairs in mirrored columns or a crescent line, executing cross-overs (Pasadas) on each Copla finale.',
+    rehearsalTips: [
+      'Master the basic Paso de Sevillanas footwork before adding Floreo finger rotations.',
+      'Learn the vocal cadence of each Copla so the dramatic final pose ("Bien Parao") lands on the guitar cut.',
+      'Maintain lifted chest posture and eye connection with your partner during cross-overs.',
     ],
     estimatedPrepWeeks: 4,
-    ensembleSize: '8–12 drummers',
-    accentColor: '#386641',
+    idealGroupSize: '4-12 performers',
+    accentColor: '#7C2D12',
+    featured: false,
+  },
+  {
+    title: 'Baul Folk Balladry',
+    slug: 'baul-folk-balladry',
+    region: 'South Asia',
+    originPlace: 'Bengal, India & Bangladesh',
+    category: 'Folk Music',
+    difficulty: 'Beginner',
+    summary:
+      'Soulful wandering minstrel music combining poetic philosophy, rhythmic Ektara drone, and graceful swaying movement.',
+    originHistory:
+      'Practiced for centuries by mystic folk bards across rural Bengal, Baul music blends Sufi, Vaishnava, and Sahajiya humanist poetry into accessible melodies performed at village akharas.',
+    culturalSignificance:
+      'Preserves inclusive humanist oral literature and handmade gourd-resonator folk instruments.',
+    instruments: ['Ektara', 'Dotara', 'Duggi (Waist Drum)', 'Khamak', 'Nupur Anklets'],
+    costumesAndProps: [
+      'Saffron or ochre flowing Alkhalla robe',
+      'Patchwork shoulder bag (Jhola)',
+      'Handcrafted bamboo-gourd Ektara & waist Duggi',
+    ],
+    rhythmAndTempo:
+      'Lilting 6/8 Dadra and 8-beat Kaharwa grooves driven by Ektara plucking and ankle bells.',
+    stageFormation:
+      'Intimate acoustic semicircle or seated floor cluster with warm amber wash lighting.',
+    rehearsalTips: [
+      'Balance vocal projection with Ektara plucking volume before adding Duggi accompaniment.',
+      'Translate key poetic couplets into a short spoken intro for unfamiliar audiences.',
+      'Practice steady breath control while executing slow turning sways.',
+    ],
+    estimatedPrepWeeks: 3,
+    idealGroupSize: '1-6 performers',
+    accentColor: '#B45309',
     featured: false,
   },
 ];
 
 export const stageGuidesSeed = [
   {
-    title: 'Blocking Folk Ensembles for Proscenium vs. Courtyard Stages',
+    title: 'Acoustic Miking for Folk Percussion & Vocals',
     category: 'Stagecraft',
     readTimeMinutes: 5,
     summary:
-      'Traditional folk forms evolved in circular village squares and temple courtyards. Adapting them to a rectangular proscenium stage requires preserving ensemble energy without flattening sightlines.',
-    keyPoints: [
-      'Angle circles slightly into open ovals toward the audience so upstage dancers remain visible.',
-      'Reserve a dedicated downstage-left or upstage-center pocket for live acoustic musicians with clear sightlines to the lead dancer.',
-      'Use diagonal crosses for processional entries rather than straight back-to-front marches.',
-      'Tape subtle glow-mark perimeter cues for rapid turns when wearing tall crowns or masks.',
+      'Practical placement guide for balancing resonant hand drums (Dhol, Chande, Duggi) against unamplified folk singers and reed instruments.',
+    keyTakeaways: [
+      'Keep bass-heavy drums slightly off-axis from vocal condenser mics to prevent mud.',
+      'Use low-cut filters on flute and string mics during outdoor courtyard shows.',
+      'Mark instrument floor mats before soundcheck so players never drift out of mic zones.',
     ],
-    applicableCategories: ['Dance', 'Ritual & Processional', 'Theatre & Mask'],
+    content:
+      'Folk ensembles combine wide dynamic swings — from delicate flute intros to full-throttle percussion breaks. Position acoustic percussion 1.5 to 2 meters upstage of vocalists, angle directional mics toward the rim rather than the center drumhead for clarity, and always run a 60-second loud-section level check during rehearsal.',
   },
   {
-    title: 'Traditional Costume & Prop Care Checklist',
+    title: 'Managing Flared Skirts, Headgear & Handheld Props',
     category: 'Costume & Props',
     readTimeMinutes: 4,
     summary:
-      'Handwoven silks, papier-mache masks, natural pigments, and brass ankle bells demand pre-show inspection and gentle post-performance storage to last across seasons.',
-    keyPoints: [
-      'Air out embroidered ghagras and silk drapes in shade immediately after rehearsal; never pack damp fabric in plastic.',
-      'Check leather ghungroo straps and drum slings for frayed stitching 48 hours before stage call.',
-      'Pack masks and headgear in rigid ventilated crates with acid-free tissue padding.',
-      'Carry an emergency backstage kit: safety pins, cotton twine, fabric tape, and extra ankle-bell laces.',
+      'Safety and readiness checklist for traditional textiles, heavy crowns, bells, and sticks in group choreography.',
+    keyTakeaways: [
+      'Schedule at least two full-costume rehearsals before show week.',
+      'Label every prop pair (Dandiya, Saap, Castanets) and store them in an offstage prop rack.',
+      'Check ghungroo ties and hairpin anchors with vigorous jump tests backstage.',
     ],
-    applicableCategories: ['Dance', 'Theatre & Mask', 'Ritual & Processional'],
+    content:
+      'Traditional attire transforms posture and stage silhouette, but unfamiliar weight or fabric volume can surprise new learners. Hem skirts 2 cm above ankle height for spin-heavy dances, pack a backstage quick-repair kit (safety pins, floral wire, spare shoelaces, rosin), and assign a dedicated prop captain per wing.',
   },
   {
-    title: 'Miking Acoustic Folk Percussion Without Feedback',
-    category: 'Rhythm & Acoustics',
+    title: 'Counting Odd & Accelerating Folk Rhythm Cycles',
+    category: 'Rhythm & Cueing',
     readTimeMinutes: 6,
     summary:
-      'Folk instruments like Chenda, Dhol, Dhamsa, and Ektara have wide dynamic ranges that can easily overpower vocalists or feedback on stage monitors.',
-    keyPoints: [
-      'Position dynamic microphones off-axis toward the rim of barrel drums to capture crisp overtones without clipping.',
-      'Place high-SPL percussionists slightly behind vocal condenser mics to reduce bleed.',
-      'Keep floor monitors angled away from bamboo flutes, Pepa, and Shehnai bells.',
-      'Run a dedicated 10-minute soundcheck solely on tempo transitions and soft vocal ballads.',
+      'How learner ensembles stay synchronized when folk music speeds up or shifts between 6/8, 7/8, and 4/4.',
+    keyTakeaways: [
+      'Use spoken mnemonic syllables ("Ta-Ki-Ta", "Dha-Ge-Na-Ti") before adding instruments.',
+      'Elect one visual cue leader in the front row for silent tempo transitions.',
+      'Record slow (80%) and target-speed (100%) practice tracks for home study.',
     ],
-    applicableCategories: ['Music & Storytelling', 'Percussion Ensemble', 'Dance'],
+    content:
+      'Unlike rigidly quantized pop tracks, folk music breathes with live dancers and drummers. Teach learners to listen to the bass accent (Sam) rather than rushing individual steps, and rehearse transition bars separately so every performer lands cleanly on the tempo shift.',
   },
   {
-    title: 'Ankle, Knee & Spine Warm-Up for Folk Footwork',
-    category: 'Warm-Up & Injury Care',
-    readTimeMinutes: 5,
-    summary:
-      'Barefoot stamping, deep half-squat stances, and weighted headgear place distinct loads on lower joints. A 15-minute targeted warm-up prevents strain.',
-    keyPoints: [
-      'Spend 4 minutes on ankle circles, calf raises, and toe-arch mobilization before strapping on ghungroos.',
-      'Engage glutes and core when holding deep mandala or half-squat stances to offload kneecaps.',
-      'Perform gentle cervical and shoulder rolls before and after rehearsing with crowns or masks.',
-      'Hydrate with electrolytes and cool down with hamstring and Achilles stretches after high-tempo sets.',
-    ],
-    applicableCategories: ['Dance', 'Percussion Ensemble', 'Theatre & Mask'],
-  },
-  {
-    title: 'Folk Performance Glossary for Learners & Stage Managers',
-    category: 'Glossary',
+    title: 'Knee, Ankle & Breath Warm-Up for Folk Dancers',
+    category: 'Warm-up & Safety',
     readTimeMinutes: 4,
     summary:
-      'Essential terminology shared by folk practitioners, accompanists, and stage technicians when preparing traditional productions.',
-    keyPoints: [
-      'Tala / Taal: The cyclical rhythmic framework governing beats, claps, and percussive accents.',
-      'Tihai: A rhythmic phrase repeated three times to land cleanly on the first beat (Sam) of a cycle.',
-      'Abhinaya: Expressive storytelling using eyes, facial nuance, hand mudras, and body posture.',
-      'Tere / Half-Curtain: A handheld cloth curtain used in Yakshagana and Kathakali-adjacent folk theatre for dramatic character reveals.',
+      'A 12-minute pre-rehearsal mobility sequence tailored for deep stances, barefoot turns, and sustained vocal calls.',
+    keyTakeaways: [
+      'Warm ankle circles and calf stretches protect barefoot performers on hard stages.',
+      'Include gentle thoracic twists before shoulder-bounce or veil movements.',
+      'Hydrate and hum softly for 3 minutes before any shouted folk Boliyan or Kiai.',
     ],
-    applicableCategories: ['Dance', 'Music & Storytelling', 'Theatre & Mask', 'Ritual & Processional'],
+    content:
+      'Folk forms frequently demand grounded knee bends (Mandi or half-squat stances) and energetic jumps. Begin every rehearsal with 4 minutes of joint mobility, 4 minutes of footwork articulation at half tempo, and 4 minutes of breath-supported rhythmic clapping.',
+  },
+  {
+    title: 'Essential Folk Performance Glossary for Learners',
+    category: 'Glossary',
+    readTimeMinutes: 5,
+    summary:
+      'Clear definitions for common cross-regional folk stage terms including Sam, Boliyan, Ghungroo, Mukhda, and Tere.',
+    keyTakeaways: [
+      'Sam: The first accented beat of a rhythmic cycle where melody and footwork resolve.',
+      'Boliyan: Short rhythmic folk couplets sung to propel group dance energy.',
+      'Tere: Handheld decorative entrance curtain used in Yakshagana and regional folk theatre.',
+    ],
+    content:
+      'Understanding shared vocabulary helps learners bridge scattered regional sources. Key terms include: Sam (downbeat anchor), Tala (rhythmic cycle), Mukhda (opening melodic refrain), Ghungroo (brass ankle bells), Akhara (traditional rehearsal courtyard), and Compas (rhythmic groove in Andalusian folk).',
   },
 ];
 
-export function buildSamplePlans(folkFormsBySlug) {
-  const bihu = folkFormsBySlug.get('bihu');
-  const chhau = folkFormsBySlug.get('purulia-chhau');
-  const garba = folkFormsBySlug.get('garba');
+export async function ensureSeedData({ force = false } = {}) {
+  const existingForms = await FolkForm.countDocuments();
+  const existingGuides = await StageGuide.countDocuments();
+  const existingPlans = await PerformancePlan.countDocuments();
 
-  return [
-    {
-      title: 'Spring Harvest Showcase — Rongali Bihu Suite',
-      folkForm: bihu?._id || null,
-      folkFormTitle: bihu?.title || 'Bihu',
-      performerGroup: 'Brahmaputra Youth Collective',
-      eventDate: '2026-04-15',
-      venue: 'Town Hall Proscenium Auditorium',
-      stageType: 'Proscenium',
-      status: 'Rehearsing',
-      costumeNotes:
-        '12 Muga-style Mekhela Chadors steamed and numbered; Kopou Phool hairpins packed in backstage tray B.',
-      lightingAndAudioCues:
-        'Warm amber sunrise wash on Pepa intro; bump front fill by +20% during final circular acceleration.',
-      checklist: [
-        { label: 'Lock 12-dancer concentric circle spacing', category: 'Choreography', completed: true },
-        { label: 'Rehearse Bihu Geet vocal call-and-response with Pepa cue', category: 'Music & Cues', completed: true },
-        { label: 'Inspect Gamosa knots and Muga pleat pins', category: 'Costume & Props', completed: true },
-        { label: 'Run full dress rehearsal with lighting operator', category: 'Stage & Logistics', completed: false },
-      ],
-      rehearsalSessions: [
-        {
-          sessionDate: '2026-03-28',
-          focus: 'Footwork sync & hip-sway stamina',
-          durationMinutes: 90,
-          notes: 'Reviewed entry cadence; circle transition at bar 32 tightened.',
-        },
-        {
-          sessionDate: '2026-04-04',
-          focus: 'Live Dhol & Pepa tempo acceleration run',
-          durationMinutes: 120,
-          notes: 'Confirmed acoustic cue before final chorus.',
-        },
-      ],
-    },
-    {
-      title: 'Purulia Chhau — Mahishasura Mardini Excerpt',
-      folkForm: chhau?._id || null,
-      folkFormTitle: chhau?.title || 'Purulia Chhau',
-      performerGroup: 'Plateau Heritage Ensemble',
-      eventDate: '2026-05-08',
-      venue: 'Open Heritage Amphitheatre',
-      stageType: 'Amphitheatre',
-      status: 'Draft',
-      costumeNotes:
-        'Verify foam padding inside Charida masks and reinforce sword grip tape.',
-      lightingAndAudioCues:
-        'Deep indigo wash for entry; sharp side spots to emphasize mask contours during battle sequence.',
-      checklist: [
-        { label: 'Drill martial sword-and-shield parikhanda warm-ups', category: 'Choreography', completed: true },
-        { label: 'Fit-test Charida masks for peripheral vision', category: 'Costume & Props', completed: false },
-        { label: 'Coordinate Dhamsa accents for aerial leaps', category: 'Music & Cues', completed: false },
-        { label: 'Inspect amphitheatre stone floor grip & mat placement', category: 'Stage & Logistics', completed: false },
-      ],
-      rehearsalSessions: [
-        {
-          sessionDate: '2026-04-12',
-          focus: 'Mask breathing & upper-torso projection',
-          durationMinutes: 105,
-          notes: 'Need extra ventilation breaks between battle phrases.',
-        },
-      ],
-    },
-    {
-      title: 'Community Courtyard Garba Circle Night',
-      folkForm: garba?._id || null,
-      folkFormTitle: garba?.title || 'Garba',
-      performerGroup: 'Navrang Cultural Troupe',
-      eventDate: '2026-10-12',
-      venue: 'Civic Heritage Courtyard',
-      stageType: 'Open Courtyard',
-      status: 'Stage-Ready',
-      costumeNotes:
-        'LED-safe brass Garbo lamp tested; spare mirror-work dupattas available backstage.',
-      lightingAndAudioCues:
-        '360-degree warm festoon lighting around central plinth; Dhol wireless mic check 45 mins prior.',
-      checklist: [
-        { label: 'Assign 4 circle captains for tempo transitions', category: 'Choreography', completed: true },
-        { label: 'Test LED lamp battery pack inside central Garbo', category: 'Costume & Props', completed: true },
-        { label: 'Confirm 3-taali to Dodhiya beat switch with Dhol lead', category: 'Music & Cues', completed: true },
-        { label: 'Mark courtyard safety perimeter & water station', category: 'Stage & Logistics', completed: true },
-      ],
-      rehearsalSessions: [
-        {
-          sessionDate: '2026-09-30',
-          focus: 'Full dress run with 20-dancer concentric circles',
-          durationMinutes: 120,
-          notes: 'Spacing held cleanly through maximum tempo.',
-        },
-      ],
-    },
-  ];
+  if (force) {
+    await Promise.all([
+      FolkForm.deleteMany({}),
+      StageGuide.deleteMany({}),
+      PerformancePlan.deleteMany({}),
+    ]);
+  }
+
+  let forms = await FolkForm.find({});
+  if (force || existingForms === 0) {
+    forms = await FolkForm.insertMany(folkFormsSeed);
+  }
+
+  if (force || existingGuides === 0) {
+    await StageGuide.insertMany(stageGuidesSeed);
+  }
+
+  if (force || existingPlans === 0) {
+    const garba = forms.find((f) => f.slug === 'garba');
+    const bhangra = forms.find((f) => f.slug === 'bhangra');
+
+    await PerformancePlan.insertMany([
+      {
+        title: 'Autumn Cultural Showcase — Garba Circle',
+        folkForm: garba ? garba._id : null,
+        folkFormName: 'Garba',
+        performerGroup: 'Campus Folk Collective (12 Learners)',
+        eventDate: '2026-10-18',
+        venue: 'Open-Air Heritage Courtyard',
+        stageType: 'Open-Air Courtyard',
+        status: 'Rehearsing',
+        costumeNotes:
+          'Coordinated terracotta & indigo chaniya cholis with LED garbo pots for safe outdoor circulation.',
+        musicAndCueNotes:
+          '3-minute slow Tran Taali opening building into 2-minute fast Dandiya transition.',
+        checklist: [
+          {
+            title: 'Teach basic 3-clap Garba step to new learners',
+            category: 'Choreography',
+            completed: true,
+          },
+          {
+            title: 'Test central Garbo lamp stability in courtyard wind',
+            category: 'Stage & Lighting',
+            completed: true,
+          },
+          {
+            title: 'Finalize Dholak + Harmonium intro audio mix',
+            category: 'Music & Audio',
+            completed: false,
+          },
+          {
+            title: 'Distribute mirror-work waist sashes & safety pins',
+            category: 'Costume & Props',
+            completed: false,
+          },
+        ],
+        rehearsals: [
+          {
+            sessionDate: '2026-10-04',
+            focusArea: 'Concentric circle spacing & clap-turn timing',
+            durationMinutes: 90,
+            notes: 'Inner circle stays 2m from central lamp; outer ring reverses on cue.',
+          },
+          {
+            sessionDate: '2026-10-11',
+            focusArea: 'Full run-through with tempo acceleration',
+            durationMinutes: 75,
+            notes: 'Bring practice skirts and extra water bottles.',
+          },
+        ],
+      },
+      {
+        title: 'Spring Harvest Fest — Bhangra Medley',
+        folkForm: bhangra ? bhangra._id : null,
+        folkFormName: 'Bhangra',
+        performerGroup: '8-Member Youth Troupe',
+        eventDate: '2026-11-08',
+        venue: 'Main Auditorium',
+        stageType: 'Proscenium',
+        status: 'Draft',
+        costumeNotes:
+          'Saffron & emerald kurtas with matching Turla turbans and 8 wooden Saap props.',
+        musicAndCueNotes:
+          'Live Dhol intro (20s) followed by recorded Boliyan medley at 124 BPM.',
+        checklist: [
+          {
+            title: 'Inspect all 8 Saap clappers for loose hinges',
+            category: 'Costume & Props',
+            completed: true,
+          },
+          {
+            title: 'Choreograph diagonal V-formation entry',
+            category: 'Choreography',
+            completed: false,
+          },
+          {
+            title: 'Confirm auditorium monitor placement with sound tech',
+            category: 'Stage & Lighting',
+            completed: false,
+          },
+        ],
+        rehearsals: [
+          {
+            sessionDate: '2026-10-20',
+            focusArea: 'Chaal footwork stamina & Saap snap synchronization',
+            durationMinutes: 60,
+            notes: 'Record front-angle video for posture review.',
+          },
+        ],
+      },
+    ]);
+  }
 }

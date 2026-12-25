@@ -1,63 +1,44 @@
-# Stageva — Folk Performance Explorer & Planner
+# Stageva
 
-Information about folk performance traditions and stage preparation is often scattered across regional archives, oral notes, and separate rehearsal sheets. **Stageva** brings folk performance discovery and production planning together in one clean, full-stack web application built with **React.js, HTML, CSS, JavaScript, Node.js, Express.js, and MongoDB**.
-
-## Key Features
-
-- **Folk Performance Explorer (`/explore`)**: Search and filter traditional folk art forms by region, category, difficulty, or instruments; view detailed guides covering origin history, cultural significance, costumes & props, rhythm/tempo, and stage formations (`/explore/:slug`).
-- **Contribute Traditions**: Add new folk performance forms directly into MongoDB through a structured form modal.
-- **Performance Planner (`/planner`)**: Create performance plans linked to any folk tradition with auto-generated preparation checklists, live readiness percentage tracking, rehearsal session logs, costume notes, and lighting/audio cues (`/planner/:id`).
-- **Stagecraft & Learning Guides (`/resources`)**: Browse practical guides across Stagecraft, Costume & Props, Rhythm & Acoustics, Warm-Up & Injury Care, and Glossary terms, or add new guides.
+Information about folk performance planning is often scattered or difficult for learners to explore in one place. **Stageva** is a full-stack web application that brings folk performance traditions, instruments, costumes, stage formations, practical stagecraft guides, and interactive rehearsal planning into a single workspace.
 
 ## Tech Stack
 
-- **Frontend**: React 18, React Router DOM, Vite, Lucide Icons, modular CSS (`variables.css`, `global.css`, `components.css`)
-- **Backend**: Node.js, Express.js, Mongoose ODM, CORS, Morgan, dotenv
-- **Database**: MongoDB (`FolkForm`, `PerformancePlan`, `StageGuide` collections)
+- **Frontend:** React.js (Vite), HTML5, Modular CSS, JavaScript, React Router DOM, Lucide Icons
+- **Backend:** Node.js, Express.js, Mongoose, CORS, Morgan, dotenv
+- **Database:** MongoDB
 
 ## Project Structure
 
 ```text
 stageva/
-├── client/                  # React + Vite frontend
+├── client/                  # React.js frontend
 │   ├── index.html
-│   ├── vite.config.js       # Proxies /api requests to Express backend
+│   ├── vite.config.js       # Proxies /api to http://localhost:5000
 │   └── src/
-│       ├── api/             # Centralized API client
-│       ├── components/      # Modular reusable UI components (common, layout, folk, planner, resources)
-│       ├── pages/           # Route-level pages (Home, Explorer, FolkDetail, Planner, PlanDetail, Resources)
-│       └── styles/          # Design tokens, responsive grid & component styles
-├── server/                  # Node.js + Express + MongoDB API
-│   ├── src/
-│   │   ├── config/          # Environment loader & MongoDB connection
-│   │   ├── controllers/     # Route business logic
-│   │   ├── middleware/      # Async wrapper & centralized error handler
-│   │   ├── models/          # Mongoose schemas (FolkForm, PerformancePlan, StageGuide)
-│   │   ├── routes/          # Modular Express routers (/api/folk-forms, /api/plans, /api/resources)
-│   │   ├── seed/            # Initial cultural & stagecraft dataset + idempotent auto-seeder
-│   │   ├── app.js           # Express app factory
-│   │   └── index.js         # Server bootstrap & graceful shutdown
-│   └── tests/               # Node test suite for API & MongoDB integration
-└── package.json             # Workspace scripts (install:all, dev, build, seed, test)
+│       ├── components/      # Reusable common, folk, and planner components
+│       ├── hooks/           # Custom hooks (useAsync, useDebounce)
+│       ├── pages/           # Route views (Home, Explore, Detail, Planner, Guides)
+│       ├── services/        # Modular API service layer
+│       └── styles/          # Design tokens, global reset, responsive layout CSS
+├── server/                  # Node.js + Express.js backend
+│   ├── .env.example
+│   └── src/
+│       ├── config/          # Environment & MongoDB connection
+│       ├── controllers/     # Route business logic
+│       ├── middleware/      # Validation & centralized error handling
+│       ├── models/          # Mongoose schemas (FolkForm, PerformancePlan, StageGuide)
+│       ├── routes/          # Express REST API routers
+│       └── seed/            # Initial folk forms, plans, and stagecraft guides
+└── package.json             # Workspace helper scripts
 ```
 
 ## Getting Started
 
-### Prerequisites
+### 1. Prerequisites
 
-- **Node.js** v20+ and **npm**
-- **MongoDB** running locally (`mongodb://127.0.0.1:27017/stageva`) or a MongoDB Atlas URI
-
-### 1. Configure Environment
-
-Copy `server/.env.example` to `server/.env` (and optionally `client/.env.example` to `client/.env`):
-
-```env
-PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/stageva
-CLIENT_ORIGIN=http://localhost:5173
-NODE_ENV=development
-```
+- Node.js 18+
+- MongoDB running locally on `mongodb://127.0.0.1:27017/stageva` (or set `MONGO_URI` in `server/.env`)
 
 ### 2. Install Dependencies
 
@@ -65,42 +46,35 @@ NODE_ENV=development
 npm run install:all
 ```
 
-### 3. Seed Database (Optional — also auto-seeds on first server start)
+### 3. Configure Environment
+
+Copy `server/.env.example` to `server/.env` (and optionally `client/.env.example` to `client/.env`) and adjust values if needed.
+
+### 4. Run the Application
+
+```bash
+# Start both Express backend (port 5000) and React frontend (port 5173)
+npm run dev
+```
+
+On first startup, the backend automatically seeds sample folk traditions, stagecraft guides, and starter performance plans if the database is empty. You can also seed manually:
 
 ```bash
 npm run seed
 ```
 
-To reset and re-seed sample data:
-
-```bash
-npm --prefix server run seed -- --reset
-```
-
-### 4. Run Development Servers
-
-```bash
-npm run dev
-```
-
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5000/api/health`
-
-### 5. Build & Test
-
-```bash
-npm test      # Runs server integration tests
-npm run build # Builds production React bundle in client/dist
-```
-
 ## API Endpoints
 
-- `GET /api/health` — API and MongoDB connection status
-- `GET /api/overview` — Dashboard counts, featured folk forms, and recent plans
-- `GET /api/folk-forms` — List/filter folk forms (`search`, `region`, `category`, `difficulty`, `featured`)
-- `GET /api/folk-forms/:identifier` — Get folk form by slug or ID
-- `POST /api/folk-forms` / `PUT /api/folk-forms/:id` / `DELETE /api/folk-forms/:id`
-- `GET /api/plans` / `POST /api/plans` / `GET /api/plans/:id` / `PUT /api/plans/:id` / `DELETE /api/plans/:id`
-- `POST /api/plans/:id/checklist` / `PATCH /api/plans/:id/checklist/:itemId` / `DELETE /api/plans/:id/checklist/:itemId`
-- `POST /api/plans/:id/rehearsals` / `DELETE /api/plans/:id/rehearsals/:sessionId`
-- `GET /api/resources` / `POST /api/resources`
+- `GET /api/health` — Service & MongoDB connection status
+- `GET /api/folk-forms` — List/search/filter folk traditions
+- `GET /api/folk-forms/:identifier` — Get tradition details by ID or slug
+- `POST /api/folk-forms` — Contribute a new folk tradition
+- `GET /api/plans` — List/filter performance plans
+- `POST /api/plans` — Create a performance plan (with auto-generated checklist)
+- `GET /api/plans/:id` — Get full plan workspace
+- `PATCH /api/plans/:id` — Update plan details
+- `DELETE /api/plans/:id` — Delete a performance plan
+- `POST/PATCH/DELETE /api/plans/:id/checklist...` — Manage checklist items
+- `POST/DELETE /api/plans/:id/rehearsals...` — Manage rehearsal sessions
+- `GET /api/resources/guides` — Browse stagecraft & learning guides
+- `GET /api/resources/stats` — Platform summary metrics
