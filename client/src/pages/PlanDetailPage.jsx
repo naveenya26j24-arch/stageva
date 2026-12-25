@@ -42,9 +42,12 @@ export function PlanDetailPage({ showToast }) {
     showToast('Checklist task added.');
   };
 
-  const handleToggleChecklist = async (itemId, completed) => {
-    const updated = await planService.toggleChecklistItem(id, itemId, completed);
+  const handleToggleChecklist = async (itemId, completedOrUpdates) => {
+    const updated = await planService.toggleChecklistItem(id, itemId, completedOrUpdates);
     setPlan(updated);
+    if (typeof completedOrUpdates === 'object') {
+      showToast('Task updated.');
+    }
   };
 
   const handleRemoveChecklist = async (itemId) => {
@@ -169,6 +172,7 @@ export function PlanDetailPage({ showToast }) {
           checklist={plan.checklist}
           onAdd={handleAddChecklist}
           onToggle={handleToggleChecklist}
+          onUpdate={handleToggleChecklist}
           onRemove={handleRemoveChecklist}
         />
 

@@ -284,6 +284,37 @@ test('Folk library seeds all 8 required Indian folk traditions with attributed i
     const patchedPlan = await planPatchRes.json();
     assert.equal(patchedPlan.data.status, 'Stage-Ready');
 
+    // Task management (add, edit status/dueDate/assignee, complete, delete)
+    const addTaskRes = await fetch(`${baseUrl}/api/plans/${createdPlan.data._id}/checklist`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Inspect brass karagam pots',
+        description: 'Polish and test weight balance',
+        category: 'Costume & Props',
+        dueDate: '2026-12-28',
+        assignee: 'Meenakshi',
+      }),
+    });
+    assert.equal(addTaskRes.status, 201);
+    const addedTaskBody = await addTaskRes.json();
+    const task = addedTaskBody.data.checklist.at(-1);
+    assert.equal(task.assignee, 'Meenakshi');
+
+    const editTaskRes = await fetch(
+      `${baseUrl}/api/plans/${createdPlan.data._id}/checklist/${task._id}`,
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Completed', assignee: 'Karthik' }),
+      }
+    );
+    assert.equal(editTaskRes.status, 200);
+    const editedTaskBody = await editTaskRes.json();
+    const updatedTask = editedTaskBody.data.checklist.find((t) => t._id === task._id);
+    assert.equal(updatedTask.completed, true);
+    assert.equal(updatedTask.assignee, 'Karthik');
+
     const planDelRes = await fetch(`${baseUrl}/api/plans/${createdPlan.data._id}`, {
       method: 'DELETE',
     });

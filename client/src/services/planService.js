@@ -41,8 +41,12 @@ export const planService = {
     return res.data;
   },
 
-  async toggleChecklistItem(planId, itemId, completed) {
-    const res = await apiClient.patch(`/plans/${planId}/checklist/${itemId}`, { completed });
+  async toggleChecklistItem(planId, itemId, completedOrUpdates) {
+    const body =
+      typeof completedOrUpdates === 'boolean'
+        ? { completed: completedOrUpdates }
+        : completedOrUpdates;
+    const res = await apiClient.patch(`/plans/${planId}/checklist/${itemId}`, body);
     return res.data;
   },
 

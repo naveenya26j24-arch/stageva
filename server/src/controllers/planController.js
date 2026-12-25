@@ -246,20 +246,26 @@ export const deletePlan = asyncHandler(async (req, res) => {
 
 export const addChecklistItem = asyncHandler(async (req, res) => {
   requireValidObjectId(req.params.id, 'plan ID');
-  const { title, category } = req.body;
+  const { title, description, category, dueDate, status, assignee } = req.body;
   if (!title || !title.trim()) {
-    throw createHttpError(400, 'Checklist item title is required');
+    throw createHttpError(400, 'Task title is required');
   }
 
   const plan = await PerformancePlan.findById(req.params.id);
   if (!plan) {
     throw createHttpError(404, 'Performance plan not found');
   }
+  assertPlanAccess(plan, req.user);
 
+  const resolvedStatus = status || 'Pending';
   plan.checklist.push({
     title: title.trim(),
+    description: String(description || '').trim(),
     category: category || 'Logistics',
-    completed: false,
+    dueDate: String(dueDate || '').trim(),
+    status: resolvedStatus,
+    assignee: String(assignee || '').trim(),
+    completed: resolvedStatus === 'Completed',
   });
   await plan.save();
 
@@ -277,14 +283,36 @@ export const toggleChecklistItem = asyncHandler(async (req, res) => {
   if (!plan) {
     throw createHttpError(404, 'Performance plan not found');
   }
+  assertPlanAccess(plan, req.user);
 
   const item = plan.checklist.id(req.params.itemId);
   if (!item) {
     throw createHttpError(404, 'Checklist item not found');
   }
 
-  item.completed =
-    req.body.completed !== undefined ? Boolean(req.body.completed) : !item.completed;
+  if (req.body.title !== undefined) item.title = String(req.body.title).trim();
+  if (req.body.description !== undefined) item.description = String(req.body.description).trim();
+  if (req.body.category !== undefined) item.category = req.body.category;
+  if (req.body.dueDate !== undefined) item.dueDate = String(req.body.dueDate).trim();
+  if (req.body.assignee !== undefined) item.assignee = String(req.body.assignee).trim();
+
+  if (req.body.status !== undefined) {
+    item.status = req.body.status;
+    item.completed = req.body.status === 'Completed';
+  } else if (req.body.completed !== undefined) {
+    item.completed = Boolean(req.body.completed);
+    item.status = item.completed ? 'Completed' : 'Pending';
+  } else if (
+    req.body.title === undefined &&
+    req.body.description === undefined &&
+    req.body.dueDate === undefined &&
+    req.body.assignee === undefined &&
+    req.body.category === undefined
+  ) {
+    item.completed = !item.completed;
+    item.status = item.completed ? 'Completed' : 'Pending';
+  }
+
   await plan.save();
 
   res.json({
@@ -301,6 +329,7 @@ export const deleteChecklistItem = asyncHandler(async (req, res) => {
   if (!plan) {
     throw createHttpError(404, 'Performance plan not found');
   }
+  assertPlanAccess(plan, req.user);
 
   const item = plan.checklist.id(req.params.itemId);
   if (!item) {

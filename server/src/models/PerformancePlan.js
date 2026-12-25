@@ -7,10 +7,30 @@ const checklistItemSchema = new mongoose.Schema(
       required: [true, 'Checklist item title is required'],
       trim: true,
     },
+    description: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     category: {
       type: String,
       enum: ['Choreography', 'Music & Audio', 'Costume & Props', 'Stage & Lighting', 'Logistics'],
       default: 'Logistics',
+    },
+    dueDate: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    status: {
+      type: String,
+      enum: ['Pending', 'In Progress', 'Completed'],
+      default: 'Pending',
+    },
+    assignee: {
+      type: String,
+      default: '',
+      trim: true,
     },
     completed: {
       type: Boolean,
