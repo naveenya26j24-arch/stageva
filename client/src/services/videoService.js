@@ -12,6 +12,6 @@ export const videoService = {
     const qs = query.toString();
     return apiClient.get(`/videos${qs ? `?${qs}` : ''}`).then((r) => r.data);
   },
-  getByIdentifier: (identifier) =>
+  getById: (identifier) =>
     apiClient.get(`/videos/${encodeURIComponent(identifier)}`).then((r) => r.data),
 };

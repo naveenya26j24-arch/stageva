@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Clock, ExternalLink, PlayCircle } from 'lucide-react';
 import { videoService } from '../services/videoService';
@@ -10,10 +9,8 @@ import { LoadingSpinner } from '../components/common/LoadingSpinner';
 
 export function VideoDetailPage() {
   const { identifier } = useParams();
-  const [imgFailed, setImgFailed] = useState(false);
-
   const { data: video, loading, error } = useAsync(
-    () => videoService.getByIdentifier(identifier),
+    () => videoService.getById(identifier),
     [identifier]
   );
 
@@ -45,13 +42,11 @@ export function VideoDetailPage() {
       </Link>
 
       <Card accentColor="#b8432b">
-        <div style={{ padding: 24 }} className="stack-md">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <Badge tone="primary">{video.category}</Badge>
-              <Badge tone="neutral">{video.region}</Badge>
-            </div>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+        <div style={{ padding: 26 }} className="stack-md">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            <Badge tone="secondary">{video.category}</Badge>
+            <Badge tone="neutral">{video.region}</Badge>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: '0.84rem', color: 'var(--text-muted)' }}>
               <Clock size={14} /> {video.duration}
             </span>
           </div>
@@ -59,41 +54,22 @@ export function VideoDetailPage() {
           <h1 className="page-title">{video.title}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '1.02rem' }}>{video.description}</p>
 
-          {video.thumbnailUrl && !imgFailed ? (
-            <div
-              style={{
-                borderRadius: 14,
-                overflow: 'hidden',
-                maxHeight: 340,
-                border: '1px solid var(--border-light)',
-              }}
-            >
-              <img
-                src={video.thumbnailUrl}
-                alt={video.title}
-                style={{ width: '100%', maxHeight: 340, objectFit: 'cover' }}
-                onError={() => setImgFailed(true)}
-              />
-            </div>
-          ) : null}
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             <a href={video.videoUrl} target="_blank" rel="noopener noreferrer">
-              <Button variant="primary" size="lg">
+              <Button size="lg">
                 <PlayCircle size={18} />
-                <span>Open Authorized External Playback</span>
+                <span>Play on External Source</span>
                 <ExternalLink size={15} />
               </Button>
             </a>
             {video.folkFormSlug ? (
               <Link to={`/explore/${video.folkFormSlug}`}>
-                <Button variant="outline">View Folk Tradition Guide</Button>
+                <Button variant="outline" size="lg">View Performance Guide</Button>
               </Link>
             ) : null}
           </div>
-
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
-            Playback Source: {video.sourceLabel}
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            Source: {video.sourceLabel}
           </p>
         </div>
       </Card>
@@ -106,9 +82,14 @@ export function VideoDetailPage() {
               <Card key={rel._id} interactive>
                 <div style={{ padding: 18 }} className="stack-sm">
                   <Badge tone="secondary">{rel.category}</Badge>
-                  <h3 style={{ fontSize: '1.15rem' }}>{rel.title}</h3>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>
+                    {rel.title}
+                  </h3>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                    {rel.description}
+                  </p>
                   <Link to={`/videos/${rel.slug}`} className="folk-card__link">
-                    Watch details
+                    <span>Open Video</span>
                   </Link>
                 </div>
               </Card>
